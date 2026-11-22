@@ -1,0 +1,17 @@
+<svg width="32" height="32" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">
+  <!-- The Agent Office's own mark (deck S16): one of the floor's desk characters on the cobalt
+       rounded square, a sibling of jasminaziz.co.uk's JA mark, whose frame and corner dot it
+       keeps. The dot is lime: the small glint. Colours are the page's tokens by value, because
+       an icon file cannot read the stylesheet. -->
+  <rect width="32" height="32" rx="7" fill="#2D35C9"/>
+  <!-- The character: a cream head with two cobalt eyes, as Desk.tsx draws it -->
+  <circle cx="15" cy="11.5" r="6" fill="#FAF8F4"/>
+  <circle cx="12.7" cy="11.2" r="1.15" fill="#2D35C9"/>
+  <circle cx="17.3" cy="11.2" r="1.15" fill="#2D35C9"/>
+  <!-- The desk, with a screen on it -->
+  <rect x="4" y="19.5" width="22" height="8" rx="2" fill="#FAF8F4"/>
+  <rect x="11" y="21.25" width="8" height="4.5" rx="1" fill="#2D35C9"/>
+  <!-- The corner dot, as on the JA mark, in lime -->
+  <circle cx="27" cy="5" r="5" fill="#2D35C9"/>
+  <circle cx="27" cy="5" r="4" fill="#C5F135"/>
+</svg>

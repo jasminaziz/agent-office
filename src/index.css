@@ -1,0 +1,782 @@
+@import "tailwindcss";
+
+@theme {
+  /* Brand palette, jasminaziz.co.uk */
+  /* The header is a fixed brand band in both colour schemes; these three are its tokens. */
+  --color-cobalt: #2D35C9;
+  --color-lime: #C5F135;
+  --color-cream: #FAF8F4;
+  /* The footer is a fixed brand band too (deck S11), ink with cream text; these are its tokens from site.css. */
+  --color-ink-band: #14110D;
+  --color-cream-muted: #A5A09A;
+  --color-peri-band: #7B7FD4;
+
+  /* Fonts: Chillax for display, Plus Jakarta Sans for everything else (S10), each with its
+     width-matched local fallback second so the page does not move when the web font arrives. */
+  --font-display: 'Chillax', 'Chillax Fallback', sans-serif;
+  --font-ui: 'Plus Jakarta Sans', 'Plus Jakarta Sans Fallback', sans-serif;
+}
+
+/* ── Fallback faces (site-gates G2-2) ───────────────────────────────────────
+   Arial, adjusted to the web fonts' width and vertical metrics, so the text set in it before
+   the web font loads takes the same lines and the same height. The figures were measured in
+   Chrome on 3 November 2026 at 100 px (canvas measureText on the loaded faces): Plus Jakarta
+   Sans 500 is 105.6% of Arial's width over a long string, ascent 1.04 em, descent 0.22 em; Plus
+   Jakarta Sans 700 is 100.2% of Arial Bold's; Chillax 700 is 106.9% of Arial Bold's, ascent
+   0.98 em, descent 0.33 em. The 500 face is set to 106.5% rather than 105.6% because that is the
+   value at which every measured paragraph on the page wraps to the web font's line count at both
+   1440 and 390 (a sweep from 105.6 to 108 on the preview). Each override is the web font's
+   metric divided by the size adjustment. */
+@font-face { font-family: 'Plus Jakarta Sans Fallback'; src: local('Arial'); font-weight: 400 500; size-adjust: 106.5%; ascent-override: 97.7%; descent-override: 20.7%; line-gap-override: 0%; }
+@font-face { font-family: 'Plus Jakarta Sans Fallback'; src: local('Arial Bold'); font-weight: 600 800; size-adjust: 100.2%; ascent-override: 103.8%; descent-override: 22%; line-gap-override: 0%; }
+@font-face { font-family: 'Chillax Fallback'; src: local('Arial Bold'); font-weight: 600 800; size-adjust: 106.9%; ascent-override: 91.7%; descent-override: 30.9%; line-gap-override: 0%; }
+
+/* ── Office tokens. Every colour in the components is one of these. ───────── */
+:root {
+  --paper: #FAF8F4;
+  --floor: #F1EEE6;
+  --desk: #FFFFFF;
+  --wall: #D9D3C6;
+  --ink: #14110D;
+  --ink-soft: #5F5B55;
+  --cobalt: #2D35C9;
+  --peri: #5255B5;
+  --lime: #C5F135;
+  --lime-ink: #3D4A00;
+  --ok: #15803D;
+  --warn: #B45309;
+  --off: #8C877F;
+  --room-cobalt: #2D35C9;
+  --room-rust: #C2410C;
+  --room-plum: #A3245E;
+  --room-teal: #0F766E;
+  --room-periwinkle: #5255B5;
+  --room-ochre: #8A6A12;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #0C0E1F;
+    --floor: #131629;
+    --desk: #1B1F38;
+    --wall: #2C3156;
+    --ink: #F1EEE6;
+    --ink-soft: #ABA7C4;
+    --cobalt: #8F95F2;
+    --peri: #B9BBF5;
+    --lime: #C5F135;
+    --lime-ink: #1A2000;
+    --ok: #4ADE80;
+    --warn: #FBBF24;
+    --off: #7C7A92;
+    --room-cobalt: #8F95F2;
+    --room-rust: #FB8A5C;
+    --room-plum: #F07AAE;
+    --room-teal: #4FD1C1;
+    --room-periwinkle: #B9BBF5;
+    --room-ochre: #E0B84E;
+    color-scheme: dark;
+  }
+}
+
+/* ── Motion ──────────────────────────────────────────────────────────────── */
+@keyframes bars { from { transform: scaleY(.35); } to { transform: scaleY(1); } }
+@keyframes bob { 0%, 100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-3px) rotate(2deg); } }
+@keyframes pulse-dot { 0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--lime) 70%, transparent); } 60% { box-shadow: 0 0 0 7px transparent; } }
+@keyframes bubble-in { from { opacity: 0; transform: translate(-50%, 6px); } to { opacity: 1; transform: translate(-50%, 0); } }
+@keyframes status-ping { 0% { transform: scale(1); opacity: 1; } 70%, 100% { transform: scale(2.2); opacity: 0; } }
+/* The working ring breathes: a pulse the eye catches from across a room. Paint only, no layout. */
+@keyframes ring {
+  0%, 100% { box-shadow: 0 0 0 4px var(--lime), 0 0 0 6px color-mix(in srgb, var(--lime) 45%, transparent), 0 0 22px color-mix(in srgb, var(--lime) 75%, transparent); }
+  55% { box-shadow: 0 0 0 4px var(--lime), 0 0 0 13px color-mix(in srgb, var(--lime) 0%, transparent), 0 0 34px color-mix(in srgb, var(--lime) 95%, transparent); }
+}
+@keyframes card-in { from { opacity: 0; transform: translateX(18px); } to { opacity: 1; transform: translateX(0); } }
+@keyframes sheet-in { from { transform: translateY(24px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+/* Paused (the key's control, S16, WCAG 2.2.2): every looping animation stops where it rests, so a
+   working desk keeps its ring, its taller bars and its tag, still. The working bubble stops cycling
+   in Office.tsx. The control starts paused under the system's reduced-motion setting (App.tsx). */
+body[data-motion="paused"] .head, body[data-motion="paused"] .screen i, body[data-motion="paused"] .plate-dot,
+body[data-motion="paused"] .desk.working .surf, body[data-motion="paused"] .live-pill .ping::before { animation: none !important; }
+/* The system's setting also stills the one-shot entrances and the transitions the control leaves alone. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0.01ms !important; }
+  .bubble, .card { animation: none !important; }
+}
+
+*:focus-visible { outline: 2px solid var(--cobalt); outline-offset: 2px; }
+* { box-sizing: border-box; }
+html { -webkit-font-smoothing: antialiased; }
+body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--font-ui); font-size: 15px; line-height: 1.45; }
+button { font: inherit; color: inherit; }
+a { color: var(--cobalt); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1.5px; transition: text-decoration-color .15s ease, text-decoration-thickness .15s ease; }
+a:hover, a:focus-visible { text-decoration-thickness: 2.5px; }
+/* The lime underline on hover and focus is drawn for the header link on cobalt (S10); on cream it would read 1.24:1, so it stays there. */
+
+.wrap { max-width: 1240px; margin: 0 auto; padding: 0 20px; }
+/* The heading and its intro on one baseline (round 3): the intro takes the remaining measure, so the floor's runs to two lines at 1440; on a phone it sits under the heading. */
+.section-head { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: baseline; gap: 6px 18px; margin: 0 0 12px; }
+@media (max-width: 760px) { .section-head { grid-template-columns: minmax(0, 1fr); } }
+.section-head h2 { margin: 0; font-family: var(--font-display); font-size: 26px; font-weight: 700; letter-spacing: -.01em; line-height: 1.1; }
+/* The card opens at the floor's top edge (FileCard.tsx), so the intro's full measure stays clear of it. */
+.section-head p { margin: 0; font-size: 14.5px; color: var(--ink-soft); font-weight: 500; text-wrap: pretty; }
+.band { margin-top: 36px; }
+
+/* ── The header: a cobalt band, one column of words and the live pill (S10, S22; build-plan.md v11) ───── */
+/* The copy is one column, top to bottom at every width: eyebrow, H1, by-line, the lead, the paragraph, the J4 line, the link. The pill is last in the document; at 761px and wider it sits at the top right of the band, on the eyebrow's row, and on a phone it follows the link. */
+.header-grid { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 20px 40px; align-items: start; }
+@media (max-width: 760px) { .header-grid { grid-template-columns: minmax(0, 1fr); gap: 20px; } }
+.eyebrow { font-family: var(--font-display); font-size: 18px; font-weight: 600; color: var(--color-lime); margin: 0; line-height: 1; }
+.h1 { font-family: var(--font-display); font-weight: 700; font-size: clamp(40px, 4.6vw, 62px); line-height: 1; letter-spacing: -.02em; color: var(--color-cream); margin: 8px 0 0; }
+.h1 .stroke { text-decoration: underline; text-decoration-color: var(--color-lime); text-decoration-thickness: .13em; text-underline-offset: .08em; text-decoration-skip-ink: none; }
+.byline { font-size: 15px; font-weight: 600; color: var(--color-cream); opacity: .85; margin: 10px 0 0; letter-spacing: .01em; }
+/* The lead (S22): the largest text after the H1, so the gates are the first thing read. */
+.lead { margin: 18px 0 0; font-family: var(--font-display); font-size: 23px; font-weight: 600; line-height: 1.3; letter-spacing: -.005em; color: var(--color-cream); max-width: 34ch; text-wrap: pretty; }
+.purpose { margin: 12px 0 0; font-size: 16.5px; font-weight: 500; line-height: 1.5; color: var(--color-cream); max-width: 58ch; text-wrap: pretty; }
+/* The J4 line (S22): small type, full cream (7.9:1 on cobalt), in the lead block, on the first screen at every width. */
+.lead-note { margin: 10px 0 0; font-size: 13.5px; font-weight: 500; line-height: 1.5; color: var(--color-cream); max-width: 62ch; text-wrap: pretty; }
+.header-link { display: inline-block; margin-top: 14px; font-size: 13.5px; font-weight: 700; color: var(--color-cream); text-decoration-color: color-mix(in srgb, var(--color-cream) 60%, transparent); }
+.header-link:hover, .header-link:focus-visible { text-decoration-color: var(--color-lime); }
+.header-link:focus-visible { outline-color: var(--color-cream); }
+.stats { display: flex; flex-wrap: wrap; gap: 8px; justify-self: end; align-self: start; }
+@media (max-width: 760px) { .stats { justify-self: start; } }
+.stat { font-size: 12.5px; font-weight: 600; background: color-mix(in srgb, var(--color-cream) 10%, transparent); border: 1.5px solid color-mix(in srgb, var(--color-cream) 35%, transparent); color: var(--color-cream); border-radius: 999px; padding: 5px 11px; font-variant-numeric: tabular-nums; display: inline-flex; align-items: center; gap: 7px; }
+.stat.live-pill { background: var(--color-lime); color: var(--lime-ink); border-color: var(--color-lime); }
+.stat.live-pill.off { background: transparent; color: var(--color-cream); border-color: color-mix(in srgb, var(--color-cream) 60%, transparent); }
+.stat.live-pill .ping { position: relative; display: inline-flex; width: 8px; height: 8px; }
+.stat.live-pill .ping::before { content: ""; position: absolute; inset: 0; border-radius: 50%; background: var(--lime-ink); opacity: .4; animation: status-ping 1.6s ease-out infinite; }
+.stat.live-pill .ping::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: var(--lime-ink); }
+/* The floor's foot (S22's order): the counts as one sentence (S18's wording) and the schedule line, together under the floor and above the library, in ink on the paper; the numbers bold ink (lime on paper is 1.24:1). */
+.floor-foot { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 32px; margin: 14px 2px 0; }
+.stats-line { margin: 0; font-size: 15px; font-weight: 500; line-height: 1.5; color: var(--ink); text-wrap: pretty; font-variant-numeric: tabular-nums; }
+.stats-line b { font-weight: 800; color: var(--ink); }
+.timer-line { display: inline-flex; align-items: center; gap: 9px; margin: 0; font-size: 13px; font-weight: 600; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+.timer-line b { font-weight: 800; color: var(--ink); }
+/* A little clock face, drawn: a ring with two cobalt hands, on the paper since the schedule line moved under the floor. */
+.clock { position: relative; width: 16px; height: 16px; border-radius: 50%; border: 1.5px solid var(--ink-soft); flex: none; }
+.clock::before, .clock::after { content: ""; position: absolute; left: 6px; top: 6px; background: var(--cobalt); transform-origin: 0.5px 0.5px; }
+.clock::before { width: 1.5px; height: 5px; transform: rotate(180deg); }
+.clock::after { width: 1.5px; height: 4px; transform: rotate(290deg); }
+
+/* ── The floor plan (S10): the Site studio across the top and two columns under it at 1200px and wider (round 3, rebalanced in build-plan.md v9) ─ */
+/* At 1200px and wider the Site studio spans the floor, its three pods in one row; under it the breakout space is the left column at three tenths and the
+   other five rooms the right column (Rescue bay beside Governance office, Brand room, Last-look table beside Substack desk), both ending on one line.
+   The rooms come first in the document, so the phone's order (rooms, then the breakout space) is the reading order. */
+:root { --desk-w: 170px; }
+.floor { background: var(--wall); border-radius: 14px; padding: 12px; display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); grid-template-areas: "site" "rooms" "lounge"; align-items: stretch; }
+.rooms { grid-area: rooms; display: grid; gap: 12px; min-width: 0; grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-areas:
+    "rescue gov"
+    "brand brand"
+    "panel solo"; }
+@media (min-width: 1200px) { .floor { grid-template-columns: minmax(0, 3fr) minmax(0, 7fr); grid-template-areas: "site site" "lounge rooms"; } }
+@media (max-width: 899px) { .rooms { grid-template-columns: minmax(0, 1fr); grid-template-areas: "rescue" "gov" "brand" "panel" "solo"; } }
+/* Each room wears its colour: a plain soft tint (S18: no pattern behind any words), a skirting line and a door in the team colour. */
+.room { grid-area: var(--area); background: color-mix(in srgb, var(--tc) 8%, var(--floor)); border-radius: 8px; padding: 18px 16px 16px; position: relative; min-width: 0; display: flex; flex-direction: column;
+  box-shadow: inset 0 -4px 0 color-mix(in srgb, var(--tc) 30%, transparent); }
+.room-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin-bottom: 12px; }
+.plate-name { font-family: var(--font-display); font-size: 15px; font-weight: 600; letter-spacing: .01em; color: var(--paper); background: var(--tc); padding: 3px 10px; border-radius: 4px; display: inline-flex; align-items: center; gap: 8px; line-height: 1.3; }
+.plate-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--lime); animation: pulse-dot 1.6s ease-out infinite; }
+.room-note { font-size: 14.5px; font-weight: 500; color: var(--ink-soft); }
+.door { position: absolute; top: -10px; left: 22px; width: 38px; height: 10px; background: var(--tc); border-radius: 3px 3px 0 0; }
+.door::after { content: ""; position: absolute; right: 6px; top: 4px; width: 3px; height: 3px; border-radius: 50%; background: var(--paper); }
+
+/* The desks area fills the room under its head; each room's scene is laid out for its team (round 3). Nothing stands between a room's head and its desks (build-plan.md v11). */
+.desks { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 10px; min-width: 0; }
+/* The studio's pods in one row, wrapping centred where the room is narrower than three (build-plan.md v9), straight under the room's head since its wall left (build-plan.md v11). */
+.site-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; width: 100%; }
+@media (min-width: 1200px) and (max-width: 1239px) { .room.room-site { padding-inline: 8px; } .site-grid { gap: 8px; } } /* three pods and two gaps in the 1,136px floor at 1200; from 1240 the floor is 1,200px and the room's own padding fits them */
+.floor-row { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px; min-width: 0; } /* nothing wraps at 1440; a narrow room between 761 and 1199px wraps its props under the bench */
+.floor-row.centred { justify-content: center; }
+.floor-row.centred .corner-plant { position: absolute; right: 0; bottom: 0; } /* the Last-look table's topiary, in the floor's corner since its wall left (build-plan.md v11) */
+.floor-row { position: relative; }
+.floor-row.on-rug { padding: 14px 12px 10px; justify-content: center; }
+.floor-row.on-rug .prop.rug { position: absolute; inset: 0; width: auto; height: auto; }
+/* A cluster: a pod of four, a bench, the table, a desk alone, on a lighter floor patch. It is as wide as its desks and no wider. */
+.cluster { position: relative; display: grid; grid-template-columns: repeat(var(--per-row, 2), minmax(0, var(--desk-w))); gap: 6px 8px; padding: 8px; background: color-mix(in srgb, var(--desk) 42%, transparent); border: 1.5px solid color-mix(in srgb, var(--tc) 22%, transparent); border-radius: 16px; flex: none; justify-content: center; width: 100%;
+  max-width: calc(var(--per-row, 2) * var(--desk-w) + (var(--per-row, 2) - 1) * 8px + 19px); }
+/* The round table: a larger drawn disc between the two pairs, who face it. */
+.cluster.table { gap: 64px 8px; }
+.cluster.table::before { content: ""; position: absolute; left: 50%; top: 50%; width: 120px; height: 120px; transform: translate(-50%, -50%); border-radius: 50%; background: color-mix(in srgb, var(--tc) 16%, var(--desk)); border: 1.5px solid color-mix(in srgb, var(--tc) 45%, var(--wall)); box-shadow: inset 0 0 0 8px color-mix(in srgb, var(--tc) 8%, var(--desk)); }
+/* A working desk's bubble is out of flow and may sit over the room's note: no reserve is kept for it, so nothing moves when a desk starts work. */
+@media (max-width: 760px) {
+  .cluster { grid-template-columns: minmax(0, 1fr); max-width: none; gap: 8px; justify-items: center; }
+  .cluster .desk { width: 100%; max-width: 260px; }
+  .cluster.table { gap: 8px; } .cluster.table::before { display: none; }
+  .floor-row { justify-content: space-between; }
+}
+
+/* A desk: the character at its desk (the seat) and one plate (round 3). Facing down, the plate is above the head. */
+.desk { position: relative; background: none; border: 0; padding: 0; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 6px; border-radius: 10px; text-align: left; min-width: 0; }
+.desk.down { flex-direction: column-reverse; }
+.seat { display: flex; flex-direction: column; align-items: center; padding-top: 12px; }
+.desk.down .seat { flex-direction: column-reverse; padding-top: 0; padding-bottom: 16px; }
+.desk.down .chair { margin: -10px 0 2px; border-top: 0; border-bottom: 1.5px solid color-mix(in srgb, var(--tc) 40%, var(--wall)); border-radius: 2px 2px 6px 6px; }
+.desk.down .tag { top: auto; bottom: -14px; } /* clear of the screen's bars, which grow from its foot (site-design-check S3) */
+/* The bubble's place (build-plan.md v11): below the plate, its tail pointing up at the desk, unless the desk's own pod has a row of seats above it (bubble-above, set in Office.tsx), where it opens above the desk over those drawn seats as before. Either way it is out of flow and covers no room note and no plate's words. */
+.desk .bubble { top: calc(100% + 8px); bottom: auto; transform: translate(-50%, -4px); }
+.desk .bubble::after { bottom: auto; top: -6px; border-right: 0; border-bottom: 0; border-left: 1.5px solid var(--tc); border-top: 1.5px solid var(--tc); }
+.desk.bubble-above .bubble { top: auto; bottom: calc(100% + 10px); transform: translate(-50%, 4px); }
+.desk.bubble-above .bubble::after { top: auto; bottom: -6px; border-left: 0; border-top: 0; border-right: 1.5px solid var(--tc); border-bottom: 1.5px solid var(--tc); }
+/* On a phone every desk is one column wide and faces up (after the facing-down rules, which it must outrank at equal specificity). */
+@media (max-width: 760px) {
+  .desk.down, .desk.down .seat { flex-direction: column; } .desk.down .seat { padding: 12px 0 0; }
+  .desk.down .chair { margin: 2px 0 -10px; border-bottom: 0; border-top: 1.5px solid color-mix(in srgb, var(--tc) 40%, var(--wall)); border-radius: 6px 6px 2px 2px; }
+  .desk.down .tag { top: -9px; bottom: auto; }
+  /* On a phone every desk is one column, so every bubble opens below its plate, over the next desk's drawn seat, never over the room's note (build-plan.md v11). */
+  .desk.bubble-above .bubble { top: calc(100% + 8px); bottom: auto; }
+  .desk.bubble-above .bubble::after { top: -6px; bottom: auto; border-right: 0; border-bottom: 0; border-left: 1.5px solid var(--tc); border-top: 1.5px solid var(--tc); }
+}
+.desk:hover .surf, .desk:focus-visible .surf { transform: translateY(-2px); border-color: var(--tc); }
+.desk[aria-pressed="true"] { background: color-mix(in srgb, var(--tc) 12%, transparent); outline: 2px solid var(--tc); outline-offset: -2px; }
+.desk[aria-pressed="true"]:focus-visible, .lounger[aria-pressed="true"]:focus-visible { outline: 2px solid var(--cobalt); outline-offset: 2px; }
+.surf { width: 80px; height: 42px; background: var(--desk); border: 1.5px solid var(--wall); border-radius: 4px; display: grid; place-items: center; position: relative; transition: transform .2s ease, border-color .2s ease; }
+.screen { width: 40px; height: 24px; border-radius: 3px; background: color-mix(in srgb, var(--ink) 7%, transparent); border: 1.5px solid color-mix(in srgb, var(--ink) 14%, transparent); display: flex; align-items: flex-end; justify-content: center; gap: 2px; padding: 3px; overflow: hidden; }
+.screen i { width: 3px; border-radius: 2px; background: var(--tc); opacity: .45; height: 2px !important; }
+.screen i:nth-child(2) { animation-delay: .15s } .screen i:nth-child(3) { animation-delay: .3s } .screen i:nth-child(4) { animation-delay: .45s }
+/* Something on every desk, by position: a mug, a plant or a stack of paper, in the team colour; the Substack desk has its lamp. */
+.obj { position: absolute; bottom: 5px; right: 5px; }
+.obj-mug { width: 9px; height: 9px; border-radius: 2px 2px 3px 3px; background: var(--tc); }
+.obj-mug::after { content: ""; position: absolute; right: -4px; top: 2px; width: 4px; height: 5px; border: 1.5px solid var(--tc); border-left: 0; border-radius: 0 3px 3px 0; }
+.obj-plant { width: 10px; height: 11px; }
+.obj-plant::before { content: ""; position: absolute; left: 0; top: 0; width: 10px; height: 7px; border-radius: 50% 50% 35% 35%; background: var(--tc); }
+.obj-plant::after { content: ""; position: absolute; left: 2px; bottom: 0; width: 6px; height: 5px; border-radius: 0 0 2px 2px; background: color-mix(in srgb, var(--tc) 45%, var(--wall)); }
+.obj-paper { width: 11px; height: 8px; background: var(--desk); border: 1.5px solid var(--tc); border-radius: 1px; box-shadow: 1.5px -2px 0 -0.5px var(--desk), 1.5px -2px 0 1px var(--tc); }
+.obj-paper { left: 6px; right: auto; }
+/* The desk lamp: a shade on a stem on a foot, leaning over the screen. */
+.obj-lamp { width: 18px; height: 26px; bottom: 4px; right: 4px; }
+.obj-lamp::before { content: ""; position: absolute; left: 7px; bottom: 0; width: 3px; height: 20px; background: var(--ink-soft); border-radius: 2px; transform: rotate(-18deg); transform-origin: 50% 100%; box-shadow: -5px 20px 0 -1px var(--ink-soft); }
+.obj-lamp::after { content: ""; position: absolute; left: 0; top: 0; width: 16px; height: 9px; background: var(--tc); border-radius: 3px 3px 2px 2px; transform: rotate(-18deg); }
+.chair { width: 34px; height: 8px; border-radius: 6px 6px 2px 2px; background: color-mix(in srgb, var(--tc) 28%, var(--floor)); border: 1.5px solid color-mix(in srgb, var(--tc) 40%, var(--wall)); border-bottom: 0; margin-bottom: -10px; margin-top: 2px; }
+.head { width: 26px; height: 26px; border-radius: 50%; background: var(--tc); position: relative; animation: bob 2.6s ease-in-out infinite; animation-delay: var(--d, 0s); box-shadow: 0 2px 0 color-mix(in srgb, var(--ink) 18%, transparent); z-index: 1; }
+.head::before, .head::after { content: ""; position: absolute; top: 9px; width: 4px; height: 4px; border-radius: 50%; background: var(--paper); }
+.head::before { left: 7px; } .head::after { right: 7px; }
+.desk:hover .head::before, .desk:hover .head::after, .desk:focus-visible .head::before, .desk:focus-visible .head::after { height: 2px; top: 10px; }
+/* The plate (round 3): a solid nameplate, never the room tint, with the name, the id on one line and the chips on one row. */
+.plate { width: 100%; background: var(--desk); border: 1.5px solid color-mix(in srgb, var(--tc) 28%, var(--wall)); border-radius: 8px; padding: 5px 6px 6px; display: grid; gap: 2px; min-width: 0; box-shadow: 0 1px 0 color-mix(in srgb, var(--tc) 12%, transparent); }
+.name { font-size: 15px; font-weight: 700; line-height: 1.2; letter-spacing: -.01em; }
+.id { font-size: 12px; font-weight: 600; letter-spacing: 0; color: var(--ink-soft); line-height: 1.2; overflow-wrap: anywhere; } /* the widest id (training-steward-reviewer, 155px at 12px) fits the 170px desk's plate on one line */
+.chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 2px; min-width: 0; } /* one row at 1440 (measured); a narrower plate may wrap it */
+.model { font-size: 12px; font-weight: 700; letter-spacing: .02em; color: var(--ink-soft); border: 1px solid var(--wall); border-radius: 999px; padding: 1px 6px; background: var(--paper); white-space: nowrap; } /* Sonnet, Gate and New together fit a 170px plate's one row (Steward's checker) */
+/* One gate colour (deck S15): ochre on every Gate chip, the key's swatch and the card's gate box. */
+.model.gate-chip { color: var(--paper); background: var(--room-ochre); border-color: var(--room-ochre); }
+/* New: not yet run on real work. Ink on paper, so it reads in both schemes and never borrows lime. */
+.model.new-chip { color: var(--paper); background: var(--ink); border-color: var(--ink); }
+.empty .head { background: transparent; border: 2px dashed var(--off); animation: none; box-shadow: none; }
+.empty .head::before, .empty .head::after { display: none; }
+.empty .name, .empty .model { color: var(--ink-soft); }
+/* On a phone every desk is one column wide (at most 260px), so no id or name wraps. */
+
+/* The speech bubble: hover or focus on a quiet desk, a sitter or a book; always on when working. A closed bubble is out of the layout (round 3), so none can widen the page: at 1000px wide one hidden bubble made the page 1081px, and at 390px the viewport read 470px. */
+.bubble { display: none; position: absolute; bottom: calc(100% - 4px); left: 50%; transform: translate(-50%, 4px); width: max-content; max-width: min(240px, 80vw); background: var(--desk); color: var(--ink); border: 1.5px solid var(--tc); border-radius: 8px; padding: 7px 10px; font: 500 12.5px/1.35 var(--font-ui); text-align: left; opacity: 0; pointer-events: none; transition: opacity .18s ease, transform .18s ease; z-index: 20; box-shadow: 0 6px 18px color-mix(in srgb, var(--ink) 14%, transparent); }
+.bubble b { display: block; font-weight: 800; margin-bottom: 2px; }
+.bubble .finished { display: block; margin-top: 4px; font-weight: 700; }
+.bubble::after { content: ""; position: absolute; left: 50%; bottom: -6px; width: 10px; height: 10px; background: var(--desk); border-right: 1.5px solid var(--tc); border-bottom: 1.5px solid var(--tc); transform: translateX(-50%) rotate(45deg); }
+.desk:hover .bubble, .desk:focus-visible .bubble { display: block; opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+/* The fade-in still plays from display none: the starting style is the closed one. */
+@starting-style { .bubble { opacity: 0; transform: translate(-50%, 4px); } }
+/* Escape hushes every hover and focus bubble until the pointer moves again (WCAG 1.4.13; focus added for site-gates G1-16); a working desk's bubble is state, not hover content, and stays. */
+body[data-hush] .desk:not(.working):hover .bubble, body[data-hush] .lounger:hover .bubble, body[data-hush] .book:hover .bubble,
+body[data-hush] .desk:not(.working):focus-visible .bubble, body[data-hush] .lounger:focus-visible .bubble, body[data-hush] .book:focus-visible .bubble { opacity: 0; }
+.desk.working { z-index: 5; }
+/* One working bubble is open at a time (S12): the speaker's, or any working desk's on hover and focus. It carries the busy line (S13). */
+.desk.working .bubble, .desk.working .bubble::after { border-color: var(--lime-ink); }
+.desk.working.speaking .bubble, .desk.working:hover .bubble, .desk.working:focus-visible .bubble { display: block; opacity: 1; transform: translate(-50%, 0); animation: bubble-in .3s ease-out; }
+.desk.working.speaking { z-index: 6; }
+
+/* Working: a ring that pulses, bars that move, a tag, and lime. Shape and motion carry it; the colour is the third voice. */
+.desk.working .surf { border-color: var(--lime-ink); box-shadow: 0 0 0 4px var(--lime), 0 0 0 6px color-mix(in srgb, var(--lime) 45%, transparent), 0 0 22px color-mix(in srgb, var(--lime) 75%, transparent); animation: ring 1.8s ease-in-out infinite; }
+.desk.working .screen { border-color: var(--lime-ink); background: color-mix(in srgb, var(--lime) 30%, var(--desk)); }
+.desk.working .screen i { background: var(--lime-ink); opacity: 1; height: var(--h) !important; animation: bars 1.1s ease-in-out infinite alternate; transform-origin: bottom; }
+.desk.working .head { animation-duration: 1.4s; }
+.tag { position: absolute; top: -9px; left: 50%; transform: translateX(-50%); font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; padding: 2px 7px; border-radius: 999px; white-space: nowrap; z-index: 3; }
+.tag.working-tag { background: var(--lime); color: var(--lime-ink); border: 1.5px solid var(--lime-ink); }
+/* Dark scheme: the working treatment keeps lime where lime-ink would vanish on navy. After the base rules so it wins. */
+@media (prefers-color-scheme: dark) {
+  .desk.working .bubble, .desk.working .bubble::after { border-color: var(--lime); }
+  .desk.working .screen { border-color: var(--lime); }
+  .desk.working .screen i { background: var(--lime); }
+  .desk.working .surf { border-color: var(--lime); }
+  .tag.working-tag { border-color: var(--lime); }
+}
+/* On a phone a bubble keeps inside the screen (site-stranger, round 2): the left column's hangs to the right of its desk, the right column's to the left.
+   After the working rules, which it must outrank at equal specificity. */
+@media (max-width: 760px) {
+  .cluster .desk .bubble { animation: none; }
+  .cluster .desk .bubble { left: 50%; transform: translate(-50%, 0); max-width: min(240px, 80vw); }
+  .cluster .desk.working .bubble, .cluster .desk.working .bubble::after { border-color: var(--lime-ink); }
+}
+
+/* Legend. The working swatch is a tiny ringed desk, not a lime square, now that lime is also the accent. */
+/* The key sits between the floor intro and the floor (S19), so it and the pause control come before the desks on the page and in the tab order. */
+.legend { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; font-size: 13px; color: var(--ink-soft); font-weight: 600; margin: 0 2px 14px; }
+.legend span { display: inline-flex; align-items: center; gap: 8px; }
+.swatch { width: 14px; height: 10px; border-radius: 2px; display: inline-block; border: 1.5px solid var(--wall); background: var(--desk); }
+.swatch.lime { border-color: var(--lime-ink); box-shadow: 0 0 0 2.5px var(--lime); margin: 0 3px; }
+.swatch.gate, .swatch.new { width: auto; height: auto; border-radius: 999px; border: 1px solid var(--room-ochre); background: var(--room-ochre); color: var(--paper); font-size: 12px; font-weight: 700; padding: 0 6px; font-style: normal; }
+.swatch.new { background: var(--ink); border-color: var(--ink); }
+/* The pause control (S16): at the key's right end, in the Close button's drawing, with a drawn glyph. */
+.legend .motion { margin-left: auto; display: inline-flex; align-items: center; gap: 7px; min-height: 32px; padding: 4px 12px 4px 10px; font-size: 12px; font-weight: 700; letter-spacing: .02em; color: var(--ink); background: var(--desk); border: 1.5px solid var(--wall); border-radius: 999px; cursor: pointer; transition: border-color .15s ease; }
+.legend .motion:hover { border-color: var(--cobalt); }
+/* Two bars while motion plays (press to pause); a triangle while it is paused (press to play). */
+.motion i { position: relative; width: 10px; height: 10px; display: inline-block; flex: none; }
+.motion i::before, .motion i::after { content: ""; position: absolute; top: 0; bottom: 0; width: 3px; border-radius: 1px; background: var(--ink); }
+.motion i::before { left: 1px; } .motion i::after { right: 1px; }
+.motion.paused i::before { left: 2px; width: 0; bottom: auto; border-radius: 0; background: none; border-left: 8px solid var(--ink); border-top: 5px solid transparent; border-bottom: 5px solid transparent; }
+.motion.paused i::after { display: none; }
+
+/* ── Phone navigation (build-plan.md v7): each room and the breakout space collapse from their own header under 760px ── */
+/* The header is a real button on a phone (RoomHead.tsx) with aria-expanded and aria-controls; the body it controls carries the
+   hidden attribute when the room is closed, so its desks leave the layout, the tab order and the accessibility tree. At 761px and
+   wider the header is the div it always was and nothing collapses. A link to #room-{id} opens its room and scrolls to it. */
+.room { scroll-margin-top: 12px; }
+.room-body { display: contents; } /* the breakout space's empty line and scene, one body for the header to control */
+.room-body[hidden], .desks[hidden] { display: none; }
+@media (max-width: 760px) {
+  .room-head.disclose { width: 100%; min-height: 44px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; align-items: center; margin: 0 0 12px; padding: 0; background: none; border: 0; border-radius: 6px; text-align: left; cursor: pointer; }
+  .room-head.disclose .plate-name { justify-self: start; }
+  .room-head.disclose .room-note { grid-column: 1; }
+  .room-head.disclose[aria-expanded="false"] { margin-bottom: 0; }
+  /* The chevron: a drawn mark, no word. Down while the room is closed (press to open), up while it is open. A one-shot turn, stilled by the system's reduced-motion rule. */
+  .room-head.disclose .chevron { grid-column: 2; grid-row: 1 / span 2; width: 11px; height: 11px; margin: 0 8px 4px 0; border-right: 2.5px solid var(--ink-soft); border-bottom: 2.5px solid var(--ink-soft); transform: rotate(-135deg) translate(-3px, -3px); transition: transform .2s ease; }
+  .room-head.disclose[aria-expanded="false"] .chevron { transform: rotate(45deg) translate(-3px, -3px); }
+  /* A closed room with a desk working keeps its nameplate's pulsing dot (S10), drawn larger with a ring in the paper token round it, so the signal is shape and motion as well as colour while the desk itself is out of view. An outline, not a shadow, because the pulse animates the shadow; paper, not lime, because lime on the dark plates reads 1.4 to 2.1:1 and paper reads 4.8:1 or better in both schemes (site-gates PN-2). */
+  .room.collapsed .plate-dot { width: 11px; height: 11px; outline: 2px solid var(--paper); outline-offset: 2px; }
+}
+
+/* ── Back to top (carried from jasminaziz.co.uk, deck S21): site.css's .scroll-top-btn and scroll-top.js in the office's tokens ── */
+/* Fixed at the bottom right, 48px round, cobalt with the paper arrow, ink on hover and active; fades and lifts in over 0.2s once the
+   page has scrolled 300px (App.tsx); hidden from 900px, the office's nearest edge to the consultancy's 901. Two office differences:
+   the hidden button is visibility hidden too, so it is never a focus stop the reader cannot see, and its focus ring is ink. It sits
+   under the card's backdrop (z-index 39) and inside the wrapper the sheet makes inert. */
+.scroll-top { position: fixed; bottom: 24px; right: 24px; width: 48px; height: 48px; border-radius: 50%; background: var(--cobalt); color: var(--paper); border: 0; padding: 0; cursor: pointer; display: flex; align-items: center; justify-content: center; opacity: 0; visibility: hidden; pointer-events: none; transform: translateY(8px); transition: opacity .2s ease, transform .2s ease, visibility 0s linear .2s; z-index: 30; box-shadow: 0 2px 8px color-mix(in srgb, var(--ink) 18%, transparent); }
+.scroll-top.is-visible { opacity: 1; visibility: visible; pointer-events: auto; transform: translateY(0); transition-delay: 0s; }
+.scroll-top:hover, .scroll-top:active { background: var(--ink); color: var(--paper); }
+.scroll-top:focus-visible { outline-color: var(--ink); }
+@media (min-width: 900px) { .scroll-top { display: none; } }
+
+/* ── The props (round 3): plants and furniture, CSS from the tokens, hidden from screen readers ── */
+.prop { position: relative; display: block; flex: none; }
+.prop i, .prop::before, .prop::after { position: absolute; display: block; content: ""; }
+.prop i { content: none; }
+:root { --leaf: color-mix(in srgb, var(--room-teal) 75%, var(--ok)); --leaf-dark: color-mix(in srgb, var(--room-teal) 70%, var(--ink)); --pot: color-mix(in srgb, var(--room-rust) 55%, var(--wall)); --pot-rim: color-mix(in srgb, var(--room-rust) 70%, var(--ink)); --wood: color-mix(in srgb, var(--room-ochre) 48%, var(--wall)); --wood-edge: color-mix(in srgb, var(--room-ochre) 50%, var(--ink)); --metal: color-mix(in srgb, var(--ink-soft) 70%, var(--wall)); }
+/* Monstera: a pot, a stem and three broad split leaves. */
+.prop.monstera { width: 64px; height: 92px; }
+.prop.monstera::before { left: 20px; bottom: 0; width: 24px; height: 20px; background: var(--pot); border-top: 3px solid var(--pot-rim); border-radius: 2px 2px 6px 6px; }
+.prop.monstera::after { left: 31px; bottom: 18px; width: 3px; height: 40px; background: var(--leaf-dark); border-radius: 2px; }
+.prop.monstera i { width: 34px; height: 36px; background: var(--leaf); clip-path: polygon(50% 0, 72% 6%, 90% 22%, 100% 48%, 88% 52%, 96% 74%, 80% 100%, 50% 90%, 20% 100%, 4% 74%, 12% 52%, 0 48%, 10% 22%, 28% 6%); }
+.prop.monstera i:nth-child(1) { left: 2px; bottom: 40px; transform: rotate(-38deg); }
+.prop.monstera i:nth-child(2) { left: 32px; bottom: 44px; transform: rotate(34deg); }
+.prop.monstera i:nth-child(3) { left: 16px; bottom: 58px; transform: rotate(-6deg); }
+.prop.monstera i:nth-child(4) { display: none; }
+/* Snake plant: four tall striped leaves in a low pot. */
+.prop.snakeplant { width: 44px; height: 90px; }
+.prop.snakeplant::before { left: 9px; bottom: 0; width: 26px; height: 18px; background: var(--pot); border-top: 3px solid var(--pot-rim); border-radius: 2px 2px 5px 5px; }
+.prop.snakeplant i { bottom: 16px; width: 9px; border-radius: 50% 50% 2px 2px; background: repeating-linear-gradient(to bottom, var(--leaf) 0 6px, var(--leaf-dark) 6px 8px); transform-origin: 50% 100%; }
+.prop.snakeplant i:nth-child(1) { left: 8px; height: 56px; transform: rotate(-10deg); }
+.prop.snakeplant i:nth-child(2) { left: 16px; height: 72px; transform: rotate(-3deg); }
+.prop.snakeplant i:nth-child(3) { left: 22px; height: 64px; transform: rotate(6deg); }
+.prop.snakeplant i:nth-child(4) { left: 28px; height: 50px; transform: rotate(14deg); }
+/* Pothos on a shelf: a plank, a pot, and two vines trailing down. */
+.prop.pothos { width: 90px; height: 70px; }
+.prop.pothos::before { left: 0; top: 18px; width: 90px; height: 6px; background: var(--wood); border-bottom: 2px solid var(--wood-edge); border-radius: 1px; box-shadow: 10px 8px 0 -2px var(--metal), -70px 8px 0 -2px var(--metal); }
+.prop.pothos::after { left: 34px; top: 2px; width: 22px; height: 16px; background: var(--pot); border-top: 3px solid var(--pot-rim); border-radius: 2px 2px 5px 5px; }
+.prop.pothos i { top: 20px; width: 14px; border-left: 3px solid var(--leaf-dark); border-bottom: 3px solid var(--leaf-dark); border-radius: 0 0 0 14px; }
+.prop.pothos i:nth-child(1) { left: 42px; height: 44px; }
+.prop.pothos i:nth-child(2) { left: 50px; height: 30px; transform: scaleX(-1); }
+.prop.pothos i:nth-child(3), .prop.pothos i:nth-child(4) { width: 9px; height: 9px; border: 0; border-radius: 50% 50% 50% 0; background: var(--leaf); }
+.prop.pothos i:nth-child(3) { left: 38px; top: 60px; } .prop.pothos i:nth-child(4) { left: 60px; top: 46px; transform: rotate(80deg); }
+.prop.pothos.on-shelf::before { width: 90px; }
+/* Dracaena: a tall cane with a crown of long thin leaves that droop. */
+.prop.dracaena { width: 44px; height: 96px; }
+.prop.dracaena::before { left: 12px; bottom: 0; width: 20px; height: 16px; background: var(--pot); border-top: 3px solid var(--pot-rim); border-radius: 2px 2px 5px 5px; }
+.prop.dracaena::after { left: 20px; bottom: 14px; width: 4px; height: 54px; background: var(--wood-edge); border-radius: 2px; }
+.prop.dracaena i { left: 19px; bottom: 62px; width: 6px; height: 36px; border-radius: 3px 3px 50% 50%; background: var(--leaf); box-shadow: inset 0 0 0 1px var(--leaf-dark); transform-origin: 50% 0; }
+.prop.dracaena i:nth-child(1) { transform: rotate(-70deg) translateY(2px); } .prop.dracaena i:nth-child(2) { transform: rotate(-28deg); }
+.prop.dracaena i:nth-child(3) { transform: rotate(28deg); } .prop.dracaena i:nth-child(4) { transform: rotate(70deg) translateY(2px); }
+/* Topiary: a round clipped head on a trunk in a square pot. */
+.prop.topiary { width: 52px; height: 92px; }
+.prop.topiary::before { left: 14px; bottom: 0; width: 24px; height: 22px; background: var(--pot); border-top: 3px solid var(--pot-rim); border-radius: 2px; }
+.prop.topiary::after { left: 24px; bottom: 20px; width: 4px; height: 22px; background: var(--wood-edge); }
+.prop.topiary i:nth-child(1) { left: 4px; top: 0; width: 44px; height: 44px; border-radius: 50%; background: var(--leaf); box-shadow: inset 0 0 0 1.5px var(--leaf-dark), inset -8px -8px 0 color-mix(in srgb, var(--leaf-dark) 35%, var(--leaf)); }
+.prop.topiary i:nth-child(2) { left: 14px; top: 8px; width: 10px; height: 6px; border-radius: 50%; background: color-mix(in srgb, var(--desk) 40%, var(--leaf)); }
+.prop.topiary i:nth-child(3), .prop.topiary i:nth-child(4) { display: none; }
+
+/* A cactus (a kind the library still names). */
+.prop.cactus { width: 30px; height: 54px; }
+.prop.cactus::before { left: 4px; bottom: 0; width: 22px; height: 16px; background: var(--pot); border-top: 3px solid var(--pot-rim); border-radius: 2px 2px 5px 5px; }
+.prop.cactus::after { left: 9px; bottom: 14px; width: 12px; height: 34px; background: var(--leaf); border-radius: 6px 6px 3px 3px; box-shadow: inset 0 0 0 1.5px var(--leaf-dark); }
+.prop.cactus i:nth-child(1), .prop.cactus i:nth-child(2) { bottom: 26px; width: 6px; height: 14px; background: var(--leaf); border-radius: 3px; box-shadow: inset 0 0 0 1.5px var(--leaf-dark); }
+.prop.cactus i:nth-child(1) { left: 2px; } .prop.cactus i:nth-child(2) { left: 22px; bottom: 30px; }
+.prop.cactus i:nth-child(3), .prop.cactus i:nth-child(4) { display: none; }
+/* Fiddle-leaf fig: a tall trunk with four round leaves. */
+/* Cactus: a round body with two arms in a small pot. */
+/* The fern: a pot and four fronds. */
+.prop.fern { width: 40px; height: 62px; }
+.prop.fern::before { left: 10px; bottom: 0; width: 20px; height: 17px; background: var(--pot); border-top: 3px solid var(--pot-rim); border-radius: 2px 2px 5px 5px; }
+.prop.fern i { left: 16px; bottom: 15px; width: 8px; height: 34px; border-radius: 50%; background: var(--leaf); transform-origin: 50% 100%; }
+.prop.fern i:nth-child(1) { transform: rotate(-48deg); height: 28px; } .prop.fern i:nth-child(2) { transform: rotate(-16deg); height: 38px; }
+.prop.fern i:nth-child(3) { transform: rotate(16deg); height: 38px; } .prop.fern i:nth-child(4) { transform: rotate(48deg); height: 28px; }
+/* A succulent: a rosette in a small pot, for the bookcase. */
+.prop.succulent { width: 30px; height: 30px; }
+.prop.succulent::before { left: 5px; bottom: 0; width: 20px; height: 12px; background: var(--pot); border-top: 2px solid var(--pot-rim); border-radius: 2px 2px 4px 4px; }
+.prop.succulent i { width: 12px; height: 12px; border-radius: 50% 50% 50% 0; background: var(--leaf); box-shadow: inset 0 0 0 1px var(--leaf-dark); bottom: 8px; }
+.prop.succulent i:nth-child(1) { left: 4px; transform: rotate(-60deg); } .prop.succulent i:nth-child(2) { left: 14px; transform: rotate(30deg); }
+.prop.succulent i:nth-child(3) { left: 9px; bottom: 12px; transform: rotate(-15deg); } .prop.succulent i:nth-child(4) { display: none; }
+/* Filing cabinet: three drawers with handles. */
+/* Whiteboard: a framed board with a few marker strokes and a pen tray. */
+/* Coat stand: a pole on a foot, two hooks, a coat hanging. */
+/* Printer: a box with a sheet in its tray and two buttons. */
+/* Noticeboard: cork in a wooden frame, four pinned cards. */
+/* Mood board: a white board with four colour swatches and a pinned sheet. */
+/* Drafting table: a tilted board on two legs, a sheet with a sketch on it. */
+.prop.drafting { width: 110px; height: 118px; }
+.prop.drafting::before { left: 6px; top: 10px; width: 98px; height: 64px; background: var(--desk); border: 1.5px solid var(--metal); border-radius: 3px; transform: skewY(-10deg); }
+.prop.drafting::after { left: 18px; top: 18px; width: 56px; height: 40px; background: var(--desk); border: 1.5px solid var(--wall); transform: skewY(-10deg) rotate(2deg); }
+.prop.drafting i:nth-child(1), .prop.drafting i:nth-child(2) { bottom: 0; width: 4px; background: var(--metal); border-radius: 2px; }
+.prop.drafting i:nth-child(1) { left: 16px; height: 54px; } .prop.drafting i:nth-child(2) { left: 88px; height: 66px; }
+.prop.drafting i:nth-child(3) { left: 10px; bottom: 6px; width: 90px; height: 4px; background: var(--metal); border-radius: 2px; }
+.prop.drafting i:nth-child(4) { left: 28px; top: 30px; width: 30px; height: 14px; border: 2px solid var(--tc, var(--room-plum)); border-radius: 50%; transform: skewY(-10deg); }
+/* Armchair: a seat with a back and two arms, a cushion in the team colour. */
+.prop.armchair { width: 80px; height: 64px; }
+.prop.armchair::before { left: 6px; top: 0; width: 68px; height: 40px; background: color-mix(in srgb, var(--room-periwinkle) 42%, var(--floor)); border: 1.5px solid color-mix(in srgb, var(--room-periwinkle) 60%, transparent); border-radius: 12px 12px 4px 4px; }
+.prop.armchair::after { left: 14px; top: 20px; width: 52px; height: 34px; background: color-mix(in srgb, var(--room-periwinkle) 24%, var(--floor)); border: 1.5px solid color-mix(in srgb, var(--room-periwinkle) 60%, transparent); border-radius: 4px 4px 8px 8px; }
+.prop.armchair i:nth-child(1), .prop.armchair i:nth-child(2) { top: 22px; width: 14px; height: 40px; background: color-mix(in srgb, var(--room-periwinkle) 48%, var(--floor)); border: 1.5px solid color-mix(in srgb, var(--room-periwinkle) 60%, transparent); border-radius: 7px 7px 3px 3px; }
+.prop.armchair i:nth-child(1) { left: 0; } .prop.armchair i:nth-child(2) { right: 0; }
+.prop.armchair i:nth-child(3) { left: 30px; top: 10px; width: 16px; height: 14px; border-radius: 4px; background: var(--tc, var(--room-plum)); transform: rotate(-8deg); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--tc, var(--room-plum)) 70%, var(--ink)); }
+.prop.armchair i:nth-child(4) { display: none; }
+/* A rug: a tinted oblong with the page's lime end stripes (the spec's listed accent use). */
+.prop.rug { width: 100%; height: 22px; border-radius: 6px; background: color-mix(in srgb, var(--tc, var(--room-periwinkle)) 16%, var(--floor)); border-inline: 6px solid color-mix(in srgb, var(--lime) 65%, var(--floor)); }
+.prop.rug::before { inset: 6px 10px; border: 1.5px dashed color-mix(in srgb, var(--tc, var(--room-periwinkle)) 35%, var(--floor)); border-radius: 4px; }
+/* A window: a frame, a cross bar, a sill, daylight behind. */
+.prop.window { width: 180px; height: 104px; background: color-mix(in srgb, var(--room-cobalt) 14%, var(--desk)); border: 4px solid var(--desk); outline: 1.5px solid var(--wall); border-radius: 3px; }
+.prop.window::after { left: -8px; right: -8px; bottom: -10px; height: 6px; background: var(--desk); border: 1.5px solid var(--wall); border-radius: 2px; }
+.prop.window i:nth-child(1) { left: 50%; top: 0; bottom: 0; width: 4px; margin-left: -2px; background: var(--desk); }
+.prop.window i:nth-child(2) { left: 0; right: 0; top: 50%; height: 4px; margin-top: -2px; background: var(--desk); }
+.prop.window i:nth-child(3) { left: 14px; top: 14px; width: 30px; height: 12px; border-radius: 8px; background: var(--desk); opacity: .8; }
+.prop.window i:nth-child(4) { left: 60px; top: 60px; width: 22px; height: 10px; border-radius: 8px; background: var(--desk); opacity: .7; }
+/* Pendant light: a cord from the top and a shade, with the bulb's glow under it. */
+.prop.pendant { width: 44px; height: 70px; }
+.prop.pendant::before { left: 50%; top: 0; bottom: 26px; width: 2px; margin-left: -1px; background: var(--metal); }
+.prop.pendant::after { left: 6px; bottom: 8px; width: 32px; height: 20px; background: var(--tc, var(--room-periwinkle)); border-radius: 4px 4px 3px 3px; clip-path: polygon(30% 0, 70% 0, 100% 100%, 0 100%); }
+.prop.pendant i:nth-child(1) { left: 50%; bottom: 2px; width: 10px; height: 10px; margin-left: -5px; border-radius: 50%; background: var(--desk); box-shadow: 0 0 0 2px color-mix(in srgb, var(--room-ochre) 30%, transparent); }
+.prop.pendant i:nth-child(2), .prop.pendant i:nth-child(3), .prop.pendant i:nth-child(4) { display: none; }
+/* The high table: a long top on two legs with a footrest. */
+.prop.hightable { width: 230px; height: 64px; }
+.prop.hightable::before { left: 0; top: 0; width: 230px; height: 10px; background: var(--wood); border-bottom: 3px solid var(--wood-edge); border-radius: 3px; }
+.prop.hightable i:nth-child(1), .prop.hightable i:nth-child(2) { top: 10px; width: 5px; height: 54px; background: var(--metal); border-radius: 2px; }
+.prop.hightable i:nth-child(1) { left: 26px; } .prop.hightable i:nth-child(2) { right: 26px; }
+.prop.hightable i:nth-child(3) { left: 26px; right: 26px; top: 40px; height: 3px; background: var(--metal); }
+.prop.hightable i:nth-child(4) { display: none; }
+/* A stool: a round seat on one leg and a foot. */
+.prop.stool { width: 30px; height: 36px; }
+.prop.stool::before { left: 1px; top: 0; width: 28px; height: 9px; border-radius: 50%; background: color-mix(in srgb, var(--room-periwinkle) 42%, var(--floor)); border: 1.5px solid color-mix(in srgb, var(--room-periwinkle) 60%, transparent); }
+.prop.stool::after { left: 13px; top: 8px; width: 4px; height: 24px; background: var(--metal); border-radius: 2px; }
+.prop.stool i:nth-child(1) { left: 5px; bottom: 0; width: 20px; height: 4px; border-radius: 2px; background: var(--metal); }
+.prop.stool i:nth-child(2), .prop.stool i:nth-child(3), .prop.stool i:nth-child(4) { display: none; }
+/* Floor lamp: a tall stem on a foot with a shade. */
+.prop.floorlamp { width: 40px; height: 120px; }
+.prop.floorlamp::before { left: 18px; top: 22px; bottom: 4px; width: 4px; background: var(--metal); border-radius: 2px; }
+.prop.floorlamp::after { left: 6px; bottom: 0; width: 28px; height: 5px; background: var(--metal); border-radius: 3px; }
+.prop.floorlamp i:nth-child(1) { left: 2px; top: 0; width: 36px; height: 26px; background: var(--tc, var(--room-ochre)); clip-path: polygon(25% 0, 75% 0, 100% 100%, 0 100%); border-radius: 2px; }
+.prop.floorlamp i:nth-child(2), .prop.floorlamp i:nth-child(3), .prop.floorlamp i:nth-child(4) { display: none; }
+/* A round table and a chair for it. */
+.prop.cafetable { width: 92px; height: 92px; border-radius: 50%; background: color-mix(in srgb, var(--room-ochre) 42%, var(--wall)); border: 1.5px solid color-mix(in srgb, var(--room-ochre) 60%, var(--ink)); box-shadow: inset 0 0 0 7px color-mix(in srgb, var(--room-ochre) 22%, var(--desk)); }
+.prop.cafetable i:nth-child(1) { left: 50%; top: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: var(--room-plum); }
+.prop.cafetable i:nth-child(2), .prop.cafetable i:nth-child(3), .prop.cafetable i:nth-child(4) { display: none; }
+.prop.chair { width: 44px; height: 40px; }
+.prop.chair::before { left: 4px; top: 0; width: 36px; height: 10px; border-radius: 6px 6px 2px 2px; background: color-mix(in srgb, var(--room-periwinkle) 48%, var(--floor)); border: 1.5px solid color-mix(in srgb, var(--room-periwinkle) 60%, transparent); }
+.prop.chair::after { left: 6px; top: 10px; width: 32px; height: 26px; border-radius: 3px 3px 8px 8px; background: color-mix(in srgb, var(--room-periwinkle) 28%, var(--floor)); border: 1.5px solid color-mix(in srgb, var(--room-periwinkle) 60%, transparent); }
+.prop.chair i:nth-child(1), .prop.chair i:nth-child(2) { top: 12px; width: 6px; height: 22px; border-radius: 3px; background: color-mix(in srgb, var(--room-periwinkle) 48%, var(--floor)); border: 1.5px solid color-mix(in srgb, var(--room-periwinkle) 60%, transparent); }
+.prop.chair i:nth-child(1) { left: 0; } .prop.chair i:nth-child(2) { right: 0; }
+.prop.chair i:nth-child(3), .prop.chair i:nth-child(4) { display: none; }
+/* A globe on a stand, for the bookcase. */
+.prop.globe { width: 44px; height: 54px; }
+.prop.globe::before { left: 4px; top: 0; width: 36px; height: 36px; border-radius: 50%; background: color-mix(in srgb, var(--room-cobalt) 28%, var(--desk)); border: 1.5px solid color-mix(in srgb, var(--room-cobalt) 55%, var(--ink)); }
+.prop.globe::after { left: 12px; bottom: 0; width: 20px; height: 5px; border-radius: 3px; background: var(--metal); box-shadow: 0 -8px 0 -8px var(--metal); }
+.prop.globe i:nth-child(1) { left: 10px; top: 8px; width: 14px; height: 10px; border-radius: 50% 40% 50% 30%; background: color-mix(in srgb, var(--room-teal) 60%, var(--desk)); }
+.prop.globe i:nth-child(2) { left: 22px; top: 20px; width: 10px; height: 8px; border-radius: 40% 50% 30% 50%; background: color-mix(in srgb, var(--room-teal) 60%, var(--desk)); }
+.prop.globe i:nth-child(3) { left: 20px; top: 34px; width: 4px; height: 16px; background: var(--metal); }
+.prop.globe i:nth-child(4) { display: none; }
+/* For the bookcase: a short horizontal stack, a bookend, two box files, a clock. */
+.prop.stack { width: 62px; height: 30px; }
+.prop.stack i { left: 0; width: 56px; height: 9px; border-radius: 2px; border: 1px solid color-mix(in srgb, var(--sc, var(--room-ochre)) 55%, var(--ink)); }
+.prop.stack i:nth-child(1) { bottom: 0; left: 3px; background: color-mix(in srgb, var(--sc, var(--room-ochre)) 16%, var(--desk)); }
+.prop.stack i:nth-child(2) { bottom: 9px; left: 0; width: 60px; background: var(--sc, var(--room-ochre)); }
+.prop.stack i:nth-child(3) { bottom: 18px; left: 6px; width: 50px; background: var(--ink); border-color: var(--ink); }
+.prop.stack i:nth-child(4) { display: none; }
+/* The tall stack: five flat books, the top two askew. */
+.prop.stack.tall { height: 48px; }
+.prop.stack.tall i:nth-child(4) { display: block; bottom: 27px; left: 2px; width: 58px; background: color-mix(in srgb, var(--sc, var(--room-ochre)) 40%, var(--desk)); transform: rotate(-3deg); box-shadow: 0 -10px 0 0 var(--sc, var(--room-ochre)), 0 -10px 0 1px color-mix(in srgb, var(--sc, var(--room-ochre)) 55%, var(--ink)); }
+.prop.bookend { width: 18px; height: 64px; }
+.prop.bookend::before { left: 0; bottom: 0; width: 7px; height: 64px; background: var(--metal); border-radius: 2px 2px 0 0; }
+.prop.bookend::after { left: 0; bottom: 0; width: 18px; height: 4px; background: var(--metal); border-radius: 0 2px 0 0; }
+.prop.boxfiles { width: 56px; height: 62px; }
+.prop.boxfiles i:nth-child(1), .prop.boxfiles i:nth-child(2) { bottom: 0; width: 26px; height: 62px; background: color-mix(in srgb, var(--sc, var(--room-ochre)) 30%, var(--desk)); border: 1.5px solid color-mix(in srgb, var(--sc, var(--room-ochre)) 55%, var(--ink)); border-radius: 3px 3px 1px 1px; }
+.prop.boxfiles i:nth-child(1) { left: 0; } .prop.boxfiles i:nth-child(2) { left: 30px; }
+.prop.boxfiles i:nth-child(1)::after, .prop.boxfiles i:nth-child(2)::after { content: ""; position: absolute; left: 5px; right: 5px; top: 10px; height: 20px; background: var(--desk); border-radius: 1px; }
+.prop.boxfiles i:nth-child(3), .prop.boxfiles i:nth-child(4) { display: none; }
+.prop.clock { width: 36px; height: 36px; border-radius: 50%; background: var(--desk); border: 2px solid var(--metal); }
+.prop.clock i:nth-child(1), .prop.clock i:nth-child(2) { left: 50%; top: 50%; width: 2px; background: var(--ink); transform-origin: 50% 100%; border-radius: 1px; }
+.prop.clock i:nth-child(1) { height: 11px; margin: -11px 0 0 -1px; transform: rotate(40deg); } .prop.clock i:nth-child(2) { height: 8px; margin: -8px 0 0 -1px; transform: rotate(-70deg); }
+.prop.clock i:nth-child(3) { left: 50%; top: 50%; width: 4px; height: 4px; margin: -2px 0 0 -2px; border-radius: 50%; background: var(--ink); }
+.prop.clock i:nth-child(4) { display: none; }
+
+/* ── The breakout space (S4, redrawn under S10, one room in round 3, four groups in build-plan.md v9) ──────────── */
+.room.lounge { --tc: var(--room-periwinkle); --sofa-back: color-mix(in srgb, var(--room-periwinkle) 44%, var(--floor)); --sofa-seat: color-mix(in srgb, var(--room-periwinkle) 24%, var(--floor)); --sofa-arm: color-mix(in srgb, var(--room-periwinkle) 52%, var(--floor)); --sofa-line: color-mix(in srgb, var(--room-periwinkle) 60%, transparent); }
+/* Four groups that touch, top to bottom in the tall column (left to right, wrapping, in a wide room; stacked on a phone): the kitchen wall, the high table, the round table with the cooler, the lounge.
+   Each group is as tall as its furniture; the lounge takes the first of the column's spare height (up to about 100px more rug, so the sofa's return and the seating stay at their size) and the rest is shared as floor between the four groups, so no bare run of floor is taller than the brief's 120px with the room full or empty. */
+.lounge-body { display: flex; flex-direction: column; justify-content: space-between; gap: 10px; flex: 1; min-width: 0; }
+.group { position: relative; display: flex; flex-direction: column; min-width: 0; flex: none; }
+.zone-label { font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-soft); margin-bottom: 6px; line-height: 1.2; }
+.rug-group:not(:has(.zone-label)), .cafe:not(:has(.zone-label)) { padding-top: 20px; } /* the label's row is kept when nobody is in, so the first sitter moves nothing */
+.lounge-empty { margin: 0 0 12px; font-weight: 600; }
+@media (max-width: 1199px) {
+  .lounge-body { flex-direction: row; flex-wrap: wrap; align-items: flex-start; justify-content: flex-start; gap: 16px 20px; }
+  /* Two rows in the wide room: the kitchen wall beside the high table, the round table beside the lounge; the lounge's rug is capped and centred so the sofa stays a sofa's length (site-gates BR-1). */
+  .kitchen-wall { flex: 1 1 420px; max-width: 560px; } .high-table { flex: 1 1 420px; max-width: 560px; } .cafe { flex: 1 1 300px; } .rug-group { flex: 2 1 380px; }
+  .rug-group .rug-scene { width: 100%; max-width: 560px; margin-inline: auto; }
+}
+@media (max-width: 760px) { .lounge-body { flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: 10px; } .group { flex: none; } } /* one column, no wrap, after the wide room's rules: a wrapping column stretches its items to the widest of them, not to the room, which is how the kitchen overran the room at 360 on production */
+
+/* The kitchen wall: the window and the pothos shelf over the cupboards, the worktop, the fridge. */
+.kitchen-wall .wall-top { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; padding: 4px 4px 0; }
+.kitchen-wall .wall-top .prop.pothos { margin-bottom: 8px; }
+.kitchen-wall .wall-top .prop.window { flex: 1 1 auto; min-width: 0; max-width: 180px; } /* the window gives way on a narrow phone so the pothos shelf stays inside the room (264px inner at 360) */
+.kitchenette { position: relative; display: block; width: 100%; height: 150px; flex: none; margin-top: -4px; }
+.kitchenette i { position: absolute; display: block; }
+.cupboards { left: 0; top: 0; width: 58%; height: 36px; background: var(--desk); border: 1.5px solid var(--wall); border-radius: 3px; }
+.cupboards i { top: 0; bottom: 0; width: 33.3%; border-right: 1.5px solid var(--wall); }
+.cupboards i:nth-child(1) { left: 0; } .cupboards i:nth-child(2) { left: 33.3%; } .cupboards i:nth-child(3) { left: 66.6%; border-right: 0; }
+.cupboards i::after { content: ""; position: absolute; left: 50%; top: 14px; width: 3px; height: 7px; margin-left: -1.5px; border-radius: 2px; background: var(--ink-soft); }
+.cupboards i:nth-child(2)::before { content: ""; position: absolute; left: 50%; top: 5px; width: 40px; height: 24px; margin-left: -20px; background: color-mix(in srgb, var(--lime) 28%, var(--desk)); border-radius: 2px; }
+.cupboards i:nth-child(2)::after { background: var(--lime-ink); z-index: 1; }
+.fridge { right: 0; bottom: 0; height: 128px; width: 50px; background: var(--desk); border: 1.5px solid var(--wall); border-radius: 5px; }
+.fridge::before { content: ""; position: absolute; left: 0; right: 0; top: 36%; height: 1.5px; background: var(--wall); }
+.fridge i { right: 7px; top: 14px; width: 3px; height: 22px; border-radius: 2px; background: var(--ink-soft); box-shadow: 0 40px 0 var(--ink-soft); }
+.worktop { left: 0; right: 58px; bottom: 0; height: 50px; background: var(--desk); border: 1.5px solid var(--wall); border-top: 5px solid color-mix(in srgb, var(--room-periwinkle) 40%, var(--wall)); border-radius: 3px 3px 2px 2px; }
+.worktop i { top: 8px; bottom: 8px; width: 1.5px; background: var(--wall); }
+.worktop i:nth-child(1) { left: 38%; } .worktop i:nth-child(2) { left: 70%; }
+.worktop i::after { content: ""; position: absolute; left: -22px; top: 8px; width: 12px; height: 3px; border-radius: 2px; background: var(--wall); }
+.coffee-machine { left: 10px; bottom: 48px; width: 34px; height: 40px; background: var(--ink-soft); border-radius: 4px 4px 2px 2px; }
+.coffee-machine::before { content: ""; position: absolute; left: 6px; top: 8px; width: 22px; height: 7px; background: var(--desk); border-radius: 2px; opacity: .85; }
+.coffee-machine i { left: 10px; bottom: 4px; width: 14px; height: 12px; background: var(--desk); border-radius: 2px 2px 4px 4px; }
+.kettle { left: 72px; bottom: 48px; width: 24px; height: 20px; background: var(--room-periwinkle); border-radius: 5px 5px 3px 3px; }
+.kettle::before { content: ""; position: absolute; left: -6px; top: 4px; width: 8px; height: 5px; background: var(--room-periwinkle); border-radius: 3px 0 0 1px; transform: skewY(-25deg); }
+.kettle::after { content: ""; position: absolute; right: 2px; top: -7px; width: 12px; height: 9px; border: 2.5px solid var(--room-periwinkle); border-bottom: 0; border-radius: 7px 7px 0 0; }
+.mug { bottom: 48px; width: 11px; height: 11px; border-radius: 2px 2px 3px 3px; background: var(--mc); }
+.mug::after { content: ""; position: absolute; right: -4px; top: 2px; width: 4px; height: 5px; border: 1.5px solid var(--mc); border-left: 0; border-radius: 0 3px 3px 0; }
+.mug.one { left: 118px; --mc: var(--room-plum); } .mug.two { left: 136px; --mc: var(--room-ochre); }
+
+/* The high table under its pendants, which hang from a rail; three stools behind, two in front. */
+.high-table { align-items: center; }
+.high-table .pendants { position: relative; display: flex; justify-content: space-evenly; align-items: stretch; height: 80px; width: 100%; flex: none; }
+.high-table .pendants .rail { position: absolute; left: 8px; right: 8px; top: 0; height: 3px; border-radius: 2px; background: var(--metal); }
+.high-table .pendants .prop.pendant { height: auto; align-self: stretch; }
+.high-table .prop.hightable { max-width: 100%; z-index: 1; }
+.stools-back, .stools-front { justify-content: space-evenly; width: 100%; max-width: 250px; }
+.stools-back { margin-bottom: -6px; align-items: flex-end; }
+.stools-front { margin-top: -8px; align-items: flex-start; }
+.seat-stool { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; width: 76px; min-height: 36px; }
+/* An empty seat is the stool's own height; a taken one makes room for the head and label, so no bare band sits under an empty row. */
+.stools-back .seat-stool { min-height: 40px; } .stools-back .seat-stool:has(.lounger) { min-height: 92px; }
+.stools-front .seat-stool { min-height: 36px; justify-content: flex-start; } .stools-front .seat-stool:has(.lounger) { min-height: 66px; }
+.seat-stool .lounger { width: 74px; }
+.stools-back .seat-stool .lounger { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); flex-direction: column-reverse; }
+.stools-front .seat-stool .lounger { position: absolute; left: 50%; top: -6px; transform: translateX(-50%); }
+.stools-front .seat-stool .prop.stool { visibility: hidden; }
+.stools-front .seat-stool:not(:has(.lounger)) .prop.stool { visibility: visible; }
+
+/* The round table with four chairs (one above facing down, one each side, one below), the water cooler beside it on the right and the snake plant in the corner under the cooler:
+   the cooler group sits here, and anyone past the fourth chair stands in a row beneath. */
+.cafe { align-items: stretch; }
+.cafe-scene { display: flex; align-items: flex-end; justify-content: center; gap: 4px; }
+.cafe-table { display: flex; flex-direction: column; align-items: center; min-width: 0; }
+.cafe .seats { justify-content: center; }
+.cafe-middle { display: flex; align-items: center; justify-content: center; }
+.seat-chair { position: relative; display: flex; flex-direction: column; align-items: center; width: 84px; min-height: 44px; }
+.seat-chair .lounger { position: absolute; left: 50%; top: -4px; transform: translateX(-50%); width: 80px; }
+.seat-chair.facing-down { flex-direction: column-reverse; min-height: 44px; justify-content: flex-start; } .seat-chair.facing-down:has(.lounger) { min-height: 84px; }
+.seat-chair.facing-down .prop.chair { transform: scaleY(-1); }
+.seat-chair.facing-down .lounger { top: auto; bottom: 22px; flex-direction: column-reverse; }
+.seat-chair.facing-right .prop.chair { transform: rotate(-90deg); } .seat-chair.facing-left .prop.chair { transform: rotate(90deg); }
+.seat-chair.facing-right, .seat-chair.facing-left { width: 62px; min-height: 70px; justify-content: center; } /* 62 + 92 + 62 and the cooler corner's 44 fit a 264px room at 360 */
+.seat-chair.facing-right .lounger, .seat-chair.facing-left .lounger { top: -2px; }
+.cafe-top .seat-chair { margin-bottom: -14px; } .cafe-bottom .seat-chair { margin-top: -10px; min-height: 44px; } .cafe-bottom .seat-chair:has(.lounger) { min-height: 84px; }
+.cooler-corner { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 10px; padding-bottom: 6px; flex: none; }
+.water-cooler { display: grid; justify-items: center; width: 30px; margin-bottom: 2px; }
+.water-cooler .jug { width: 22px; height: 26px; border-radius: 7px 7px 3px 3px; background: var(--desk); border: 1.5px solid var(--room-periwinkle); box-shadow: inset 0 -14px 0 color-mix(in srgb, var(--room-periwinkle) 35%, var(--desk)); }
+.water-cooler .stand { width: 30px; height: 40px; background: var(--desk); border: 1.5px solid var(--wall); border-radius: 3px 3px 2px 2px; margin-top: -1px; position: relative; }
+.water-cooler .stand::before, .water-cooler .stand::after { content: ""; position: absolute; top: 6px; width: 5px; height: 5px; border-radius: 50%; }
+.water-cooler .stand::before { left: 7px; background: var(--room-cobalt); } .water-cooler .stand::after { right: 7px; background: var(--room-rust); }
+.seats.standing { flex-wrap: wrap; justify-content: center; gap: 6px 8px; padding-top: 8px; }
+
+/* The lounge (build-plan.md v11): the rug with the L-shaped sofa (its long side along the top, its short side down the left, each drawn as a sofa: a back with a rounded top, seat cushions with seams between them, an arm at the free end),
+   the sitters on its cushions with their heads over the back; the coffee table inside the L, at the sofa's scale, with the dracaena beside it at the long side's arm; floor cushions at the foot for anyone past the seats. */
+.rug-group { flex: 1 1 auto; max-height: 580px; min-height: max-content; } /* the cap keeps the column's spare height from all going to the rug; the floor (min-height wins) keeps a full row of cushions inside the room: with the armchairs gone, thirteen cushions overran the room by 200px on the dev build (build-plan.md v11) */
+.rug-scene { position: relative; flex: 1; display: grid; grid-template-columns: 76px minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; grid-template-areas: "long long" "short middle" "cushions cushions"; gap: 0 10px; padding: 10px 8px 12px; min-width: 0; }
+.rug-scene > .prop.rug { position: absolute; inset: 0; width: auto; height: auto; border-inline-color: color-mix(in srgb, var(--room-periwinkle) 45%, var(--floor)); }
+.seats { position: relative; display: flex; align-items: flex-end; gap: 4px; min-width: 0; z-index: 1; }
+.seats.sofa-long { grid-area: long; justify-content: space-evenly; align-items: flex-start; height: 84px; padding: 6px 24px 0 8px; }
+.seats.sofa-short { grid-area: short; flex-direction: column; justify-content: space-evenly; align-items: center; width: 76px; padding: 4px 0 24px; min-height: 236px; }
+.seats .prop.sofa, .seats .prop.sofaend { position: absolute; inset: 0; width: auto; height: auto; z-index: -1; }
+/* The long side, seen from the room: the back along the top, three cushions, the arm at the right; its left end turns the corner into the short side. */
+.prop.sofa::before { left: 0; right: 18px; top: 0; height: 36px; background: var(--sofa-back); border: 1.5px solid var(--sofa-line); border-radius: 14px 14px 3px 3px; box-shadow: inset 0 3px 0 color-mix(in srgb, var(--desk) 35%, transparent); }
+.prop.sofa::after { left: 0; right: 18px; top: 32px; bottom: 0; border: 1.5px solid var(--sofa-line); border-radius: 3px 3px 6px 6px; background: linear-gradient(to right, transparent 0 calc(33.33% - 1px), var(--sofa-line) calc(33.33% - 1px) calc(33.33% + .5px), transparent calc(33.33% + .5px) calc(66.66% - 1px), var(--sofa-line) calc(66.66% - 1px) calc(66.66% + .5px), transparent calc(66.66% + .5px)), var(--sofa-seat); }
+.prop.sofa i:nth-child(1) { right: 0; top: 12px; bottom: 0; width: 22px; background: var(--sofa-arm); border: 1.5px solid var(--sofa-line); border-radius: 11px 11px 4px 4px; box-shadow: inset 0 3px 0 color-mix(in srgb, var(--desk) 35%, transparent); }
+.prop.sofa i:nth-child(2), .prop.sofa i:nth-child(3), .prop.sofa i:nth-child(4) { display: none; }
+/* The short side, seen along it: the back down the left, three cushions, the arm at the foot. */
+.prop.sofaend::before { left: 0; top: 0; bottom: 20px; width: 32px; background: var(--sofa-back); border: 1.5px solid var(--sofa-line); border-top: 0; border-radius: 0 0 3px 12px; box-shadow: inset 3px 0 0 color-mix(in srgb, var(--desk) 35%, transparent); }
+.prop.sofaend::after { left: 30px; right: 0; top: 0; bottom: 20px; border: 1.5px solid var(--sofa-line); border-top: 0; border-radius: 0 3px 6px 3px; background: linear-gradient(to bottom, transparent 0 calc(33.33% - 1px), var(--sofa-line) calc(33.33% - 1px) calc(33.33% + .5px), transparent calc(33.33% + .5px) calc(66.66% - 1px), var(--sofa-line) calc(66.66% - 1px) calc(66.66% + .5px), transparent calc(66.66% + .5px)), var(--sofa-seat); }
+.prop.sofaend i:nth-child(1) { left: 0; right: 0; bottom: 0; height: 24px; background: var(--sofa-arm); border: 1.5px solid var(--sofa-line); border-radius: 4px 4px 12px 12px; box-shadow: inset 0 3px 0 color-mix(in srgb, var(--desk) 35%, transparent); }
+.prop.sofaend i:nth-child(2), .prop.sofaend i:nth-child(3), .prop.sofaend i:nth-child(4) { display: none; }
+.seats .cushion { position: absolute; width: 15px; height: 15px; border-radius: 4px; background: var(--cc); transform: rotate(-8deg); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--cc) 70%, var(--ink)); }
+.seats .cushion.e { right: 30px; top: 8px; --cc: var(--room-rust); } .seats .cushion.f { left: 40px; bottom: 32px; --cc: var(--room-teal); transform: rotate(7deg); }
+.sofa-long .lounger, .sofa-short .lounger { width: 72px; gap: 1px; }
+.sofa-long .lounger .tag-name, .sofa-short .lounger .tag-name { font-size: 12px; padding: 1px 4px; }
+.rug-middle { grid-area: middle; position: relative; display: flex; flex-direction: row; justify-content: center; align-items: flex-end; gap: 14px; min-width: 0; padding: 8px 0 2px; z-index: 1; }
+.rug-middle .prop.dracaena.by-the-sofa { margin-bottom: 2px; } /* on the rug beside the sofa's arm, clear of every seat (the palm, build-plan.md v11) */
+.coffee-table { width: 150px; height: 60px; border-radius: 12px; flex: none; background: color-mix(in srgb, var(--room-ochre) 42%, var(--wall)); border: 1.5px solid color-mix(in srgb, var(--room-ochre) 60%, var(--ink)); box-shadow: inset 0 0 0 6px color-mix(in srgb, var(--room-ochre) 22%, var(--desk)); }
+.seats.cushions { grid-area: cushions; flex-wrap: wrap; justify-content: center; gap: 6px 10px; padding-top: 10px; }
+.seats.cushions .lounger::before { content: ""; position: absolute; left: 50%; top: 30px; width: 40px; height: 14px; margin-left: -20px; border-radius: 4px; background: color-mix(in srgb, var(--room-plum) 45%, var(--floor)); border: 1.5px solid color-mix(in srgb, var(--room-plum) 60%, transparent); z-index: -1; }
+
+/* A sitter or a stander: a head and a small name label on a solid plate; the finished line is in the bubble and the accessible name. */
+.lounger { position: relative; background: none; border: 0; padding: 0; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 3px; border-radius: 8px; text-align: center; width: 94px; max-width: 100%; min-width: 0; z-index: 1; }
+.lounger .head { animation-duration: 3.4s; }
+.lounger.seated .head { transform: translateY(2px); animation: none; }
+.lounger .tag-name { font-size: 12px; font-weight: 700; line-height: 1.15; color: var(--ink); background: var(--desk); border: 1.5px solid color-mix(in srgb, var(--tc) 28%, var(--wall)); border-radius: 6px; padding: 2px 6px; max-width: 100%; }
+.lounger:hover .bubble, .lounger:focus-visible .bubble { display: block; opacity: 1; transform: translate(-50%, 0); }
+.lounger:hover .head::before, .lounger:hover .head::after, .lounger:focus-visible .head::before, .lounger:focus-visible .head::after { height: 2px; top: 10px; }
+.lounger[aria-pressed="true"] { background: color-mix(in srgb, var(--tc) 12%, transparent); outline: 2px solid var(--tc); outline-offset: -2px; }
+.lounger .bubble { bottom: calc(100% + 4px); }
+.sofa-short .lounger .bubble, .stools-back .lounger .bubble, .facing-right .lounger .bubble { left: 0; transform: translate(0, 4px); } .sofa-short .lounger .bubble::after, .stools-back .lounger .bubble::after, .facing-right .lounger .bubble::after { left: 36px; }
+.sofa-short .lounger:hover .bubble, .sofa-short .lounger:focus-visible .bubble, .stools-back .lounger:hover .bubble, .stools-back .lounger:focus-visible .bubble, .facing-right .lounger:hover .bubble, .facing-right .lounger:focus-visible .bubble { transform: translate(0, 0); }
+.facing-left .lounger .bubble { left: auto; right: 0; transform: translate(0, 4px); } .facing-left .lounger .bubble::after { left: auto; right: 36px; }
+.facing-left .lounger:hover .bubble, .facing-left .lounger:focus-visible .bubble { transform: translate(0, 0); }
+
+/* ── The file card: a side panel on desktop, a sheet from the bottom on a phone (S10) ── */
+/* The panel keeps below the header, the intro and the key: FileCard.tsx sets --card-top to the floor's top edge while that is in view (round 3), and 16px once the page has scrolled past it. */
+.card { position: fixed; top: var(--card-top, 16px); right: 16px; z-index: 40; width: min(360px, calc(100vw - 32px)); max-height: calc(100vh - var(--card-top, 16px) - 16px); overflow: auto; background: var(--desk); border: 1.5px solid var(--wall); border-radius: 14px; box-shadow: 0 18px 48px color-mix(in srgb, var(--ink) 22%, transparent); animation: card-in .22s ease-out; }
+.card-backdrop { display: none; }
+@media (max-width: 760px) {
+  .card { top: auto; right: 0; left: 0; bottom: 0; width: auto; max-height: 82vh; border-radius: 16px 16px 0 0; border-bottom: 0; animation: sheet-in .25s ease-out; }
+  .card-backdrop { display: block; position: fixed; inset: 0; z-index: 39; background: color-mix(in srgb, var(--ink) 40%, transparent); border: 0; padding: 0; }
+}
+.card-band { height: 8px; background: var(--tc, var(--cobalt)); }
+/* The close button ("Close", signed 3 November 2026): top right, in the chips' drawing, 32px tall. */
+.card-close { position: absolute; top: 18px; right: 14px; min-height: 32px; padding: 4px 11px; font-size: 12px; font-weight: 700; letter-spacing: .02em; color: var(--ink); background: var(--desk); border: 1.5px solid var(--wall); border-radius: 999px; cursor: pointer; transition: border-color .15s ease; }
+.card-close:hover { border-color: var(--tc, var(--cobalt)); }
+.card-body > div:first-child { padding-right: 72px; }
+.card-body { padding: 18px 18px 22px; display: grid; gap: 14px; }
+.card .team { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--tc, var(--peri)); }
+.card h2 { margin: 2px 0 0; font-family: var(--font-display); font-size: 26px; font-weight: 700; letter-spacing: -.01em; line-height: 1.1; overflow-wrap: anywhere; }
+/* Focus lands on the panel itself when it opens: a ring inside its edge, clear of the text (site-stranger, 3 November 2026). */
+.card:focus-visible { outline: 2px solid var(--cobalt); outline-offset: -3px; }
+.card .id { font-size: 12px; margin-top: 2px; }
+.quote { font-size: 16px; font-weight: 600; margin: 0; padding-left: 12px; border-left: 3px solid var(--tc, var(--cobalt)); }
+.does { font-size: 15px; font-weight: 500; margin: 0; }
+.card dl { margin: 0; display: grid; gap: 10px; }
+.card dt { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-soft); }
+.card dd { margin: 2px 0 0; font-size: 14px; min-width: 0; }
+.gate-line { font-size: 14px; font-weight: 500; background: color-mix(in srgb, var(--room-ochre) 14%, transparent); border-left: 3px solid var(--room-ochre); border-radius: 0 8px 8px 0; padding: 8px 12px; margin: 0; }
+.working-line { font-weight: 700; background: var(--lime); color: var(--lime-ink); border-radius: 6px; padding: 6px 10px; display: inline-block; }
+
+/* ── The closing line (S19): above the footer, the last three words a link to the services page ── */
+.closing { margin: 36px 0 0; font-size: 16.5px; font-weight: 500; line-height: 1.5; max-width: 60ch; text-wrap: pretty; }
+.closing a { font-weight: 700; }
+
+/* ── The library: one bookcase, four compartments (S18, rebuilt in round 3) ──── */
+/* Wood is mixed from ochre and the wall token, so it has a dark twin. Two compartments by two at 1000px and wider, one per shelf, each filled to its end. */
+.library { background: var(--wood); border-radius: 14px; padding: 12px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; box-shadow: inset 0 0 0 1.5px var(--wood-edge); }
+@media (min-width: 1000px) { .library { grid-template-columns: repeat(2, minmax(0, 1fr)); } } /* two by two from 1000px; below that a compartment cannot hold ten books, so the four stack */
+.shelf { background: color-mix(in srgb, var(--sc) 6%, var(--floor)); border-radius: 6px; padding: 12px 10px 0; min-width: 0; display: flex; flex-direction: column; }
+.shelf-label { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin-bottom: 14px; }
+/* The plank: the books stand on it, and it is the compartment's foot. The books grow a little so the row ends at the plank's end. */
+.books { display: flex; align-items: flex-end; gap: 4px; padding: 0 6px; margin-top: auto; border-bottom: 10px solid var(--wood-edge); min-width: 0; }
+/* A book: its plain name runs up the spine, reading from the foot, on one line. Its height follows its title; its width is one of four, grown to fill. */
+.book { --tc: var(--sc); position: relative; flex: 1 1 var(--bw, 40px); min-width: 26px; max-width: 72px; height: max(150px, calc(var(--chars, 12) * 7.2px + 34px)); padding: 14px 3px; border: 1.5px solid color-mix(in srgb, var(--sc) 55%, var(--ink)); border-bottom: 0; border-radius: 3px 3px 0 0; background: var(--sc); color: var(--paper); cursor: pointer; display: grid; place-items: center; transition: transform .2s ease, box-shadow .2s ease; }
+.book.spine-solid::before { content: ""; position: absolute; left: 4px; right: 4px; top: 8px; height: 2px; background: color-mix(in srgb, var(--paper) 45%, transparent); box-shadow: 0 3px 0 color-mix(in srgb, var(--paper) 45%, transparent); }
+.book.spine-tint { background: color-mix(in srgb, var(--sc) 16%, var(--desk)); color: var(--ink); }
+.book.spine-tint::after { content: ""; position: absolute; left: 4px; right: 4px; bottom: 8px; height: 2px; background: color-mix(in srgb, var(--sc) 45%, transparent); }
+.book.spine-band { background: var(--desk); color: var(--ink); box-shadow: inset 0 10px 0 var(--sc), inset 0 -10px 0 var(--sc); }
+.book.spine-ink { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.book.spine-ink::before { content: ""; position: absolute; left: 4px; right: 4px; top: 6px; height: 4px; background: var(--sc); border-radius: 1px; }
+.book .spine { writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap; display: block; }
+.book .title { font: 700 13px/1.15 var(--font-ui); letter-spacing: .01em; white-space: nowrap; }
+/* Two books on each shelf lean, 9 to 14 degrees, on their foot; the margin keeps their top clear of the next spine's text. */
+.book.leaning { transform: rotate(var(--lean)); transform-origin: 50% 100%; z-index: 2; }
+.book.leaning.right { margin-right: calc(var(--chars, 12) * 1.3px + 6px); }
+.book.leaning.left { margin-left: calc(var(--chars, 12) * 1.3px + 6px); }
+/* Hover or focus pulls the book up a little and opens its level bubble (the desks' bubble, horizontal). */
+.book:hover, .book:focus-visible { transform: translateY(-6px); z-index: 6; box-shadow: 0 8px 16px color-mix(in srgb, var(--ink) 18%, transparent); }
+.book.leaning:hover, .book.leaning:focus-visible { transform: rotate(var(--lean)) translateY(-6px); }
+.book.spine-band:hover, .book.spine-band:focus-visible { box-shadow: inset 0 10px 0 var(--sc), inset 0 -10px 0 var(--sc), 0 8px 16px color-mix(in srgb, var(--ink) 18%, transparent); }
+.book:hover .bubble, .book:focus-visible .bubble { display: block; opacity: 1; transform: translate(-50%, 0); }
+.book .bubble { writing-mode: horizontal-tb; }
+.book[aria-pressed="true"] { outline: 2px solid var(--sc); outline-offset: 2px; }
+.book[aria-pressed="true"]:focus-visible { outline-color: var(--cobalt); }
+/* The shelf's furniture, beside the books: a stack, a bookend, box files, a plant, a clock. */
+.books .prop { margin-left: 4px; }
+.books .prop.stack { margin-right: 6px; }
+.shelf-business .books { justify-content: space-between; }
+.shelf-business .book { max-width: 84px; }
+/* On a phone the bookcase is one column and the books lie flat in a stack, one size each (build-plan.md v8): every book 40px tall,
+   the full plank, 4px apart, no indent and no lean, in the shelf's colour with the solid spine's two pale rules at its head (the
+   right end, since the title reads left to right), the title on one line from one left edge; the plank under each stack; the
+   furniture put away. The other three spine drawings are not shown on a phone. Nothing here reaches 761px and wider. */
+@media (max-width: 760px) {
+  .books { flex-direction: column; align-items: stretch; gap: 4px; padding: 0 6px; }
+  .books .prop { display: none; }
+  .shelf .book, .book.leaning, .book.leaning.left, .book.leaning.right, .book.spine-solid, .book.spine-tint, .book.spine-band, .book.spine-ink {
+    height: 40px; min-height: 0; max-width: none; flex: none; width: 100%; margin: 0; padding: 0 40px 0 14px; border-radius: 3px;
+    border: 1.5px solid color-mix(in srgb, var(--sc) 55%, var(--ink)); background: var(--sc); color: var(--paper); box-shadow: none;
+    place-items: center start; transform: none;
+  }
+  .book.spine-solid::before, .book.spine-tint::before, .book.spine-band::before, .book.spine-ink::before {
+    content: ""; position: absolute; top: 7px; bottom: 7px; right: 10px; left: auto; width: 2px; height: auto; border-radius: 0;
+    background: color-mix(in srgb, var(--paper) 45%, transparent); box-shadow: -5px 0 0 color-mix(in srgb, var(--paper) 45%, transparent);
+  }
+  .book.spine-tint::after { display: none; }
+  .book .spine { writing-mode: horizontal-tb; transform: none; white-space: normal; line-height: 1.15; } /* the title's own leading, so a title that wraps at 320px stays inside the book (site-gates LP-2) */
+  .book .title { white-space: normal; }
+  .book:hover, .book:focus-visible, .book.leaning:hover, .book.leaning:focus-visible, .book.spine-band:hover, .book.spine-band:focus-visible { transform: translateX(6px); box-shadow: 0 8px 16px color-mix(in srgb, var(--ink) 18%, transparent); }
+}
+
+/* ── The footer (deck S11): jasminaziz.co.uk's footer, word for word and rule for rule from site.css. ── */
+/* A fixed brand band in both colour schemes, like the header. Cream at 50% on ink is 5.06:1; cream-muted is 7.4:1. */
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
+.site-foot { margin-top: 36px; width: 100%; background: var(--color-ink-band); color: var(--color-cream); padding: clamp(48px, 7vw, 72px) 0 clamp(36px, 5vw, 52px); }
+.site-foot a { text-decoration: none; }
+.site-foot :focus-visible { outline: 2px solid color-mix(in srgb, var(--color-cream) 90%, transparent); outline-offset: 3px; border-radius: 2px; }
+/* S18 closes the gap under the email: the grid's bottom padding and the nav rows' extra spacing come down; every link keeps its 44px height. */
+.footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 56px; padding-bottom: 28px; border-bottom: 1px solid color-mix(in srgb, var(--color-cream) 7%, transparent); }
+.footer-wordmark { font-family: var(--font-display); font-weight: 700; font-size: 1.375rem; letter-spacing: -0.025em; color: var(--color-cream); display: block; margin-bottom: 12px; transition: opacity 150ms ease; }
+.footer-wordmark:hover, .footer-wordmark:active { opacity: 0.85; }
+/* The main site sets the tagline in Source Serif 4; S10 drops that face from this page, so it is Plus Jakarta Sans here. */
+.footer-tagline { font-weight: 500; font-size: 0.9375rem; color: var(--color-cream-muted); display: block; margin-bottom: 28px; }
+.footer-contact { font-weight: 600; font-size: 0.875rem; color: color-mix(in srgb, var(--color-cream) 50%, transparent); min-height: 44px; display: inline-flex; align-items: center; transition: color 150ms ease; }
+.footer-contact:hover, .footer-contact:active { color: color-mix(in srgb, var(--color-cream) 85%, transparent); }
+.footer-col-label { font-weight: 600; font-size: 0.75rem; letter-spacing: 0.13em; text-transform: uppercase; color: var(--color-peri-band); display: block; margin-bottom: 20px; }
+.footer-nav-list { list-style: none; margin: 0; padding: 0; }
+.footer-nav-list a { font-family: var(--font-display); font-weight: 700; font-size: 0.9375rem; letter-spacing: -0.01em; color: color-mix(in srgb, var(--color-cream) 88%, transparent); transition: color 150ms ease; min-height: 44px; display: inline-flex; align-items: center; }
+/* With a mouse the nav rows are 36px (still well over the 24px target minimum), which is most of what closes the gap under the email (S18); touch keeps 44px. */
+@media (pointer: fine) { .footer-nav-list a { min-height: 36px; } .footer-col-label { margin-bottom: 14px; } }
+.footer-nav-list a:hover, .footer-nav-list a:active { color: var(--color-cream); }
+/* The note sits on one line at desktop width, spanning the footer above the bottom row; narrower, it wraps balanced so no last line holds one or two words (S18). */
+.footer-note { margin: 16px 0 0; font-size: 0.875rem; font-weight: 500; color: var(--color-cream-muted); text-wrap: balance; }
+.footer-bottom { padding-top: 28px; display: flex; justify-content: space-between; align-items: center; }
+.footer-legal { display: flex; gap: 22px; align-items: center; }
+.footer-legal-link { font-weight: 600; font-size: 0.8125rem; color: color-mix(in srgb, var(--color-cream) 50%, transparent); transition: color 150ms ease; min-height: 44px; display: inline-flex; align-items: center; }
+.footer-legal-link:hover, .footer-legal-link:active { color: var(--color-cream); }
+.footer-meta { font-weight: 600; font-size: 0.8125rem; color: color-mix(in srgb, var(--color-cream) 50%, transparent); }
+@media (max-width: 768px) {
+  .footer-grid { grid-template-columns: 1fr 1fr; gap: 40px; padding-bottom: 28px; }
+  .footer-grid > div:first-child { grid-column: 1 / -1; }
+}
+@media (max-width: 640px) { .footer-tagline { margin-bottom: 12px; } .footer-note { text-align: left; } }
+@media (max-width: 480px) {
+  .footer-grid { grid-template-columns: 1fr; gap: 32px; text-align: center; }
+  .footer-grid > div:first-child { grid-column: auto; }
+  .footer-note { text-align: center; margin-inline: auto; }
+  .footer-bottom { flex-direction: column; align-items: center; gap: 12px; }
+}

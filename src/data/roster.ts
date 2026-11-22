@@ -1,0 +1,37 @@
+import type { Roster } from '../types'
+
+// A snapshot of the installed agents, taken on 22 November 2026.
+export const roster: Roster = {
+  generatedAt: '2026-11-13T11:36:04Z',
+  agents: {
+    'app-compliance': { model: 'sonnet', modified: '2026-11-06' },
+    'app-diagnostician': { model: 'opus', modified: '2026-11-06' },
+    'app-security': { model: 'sonnet', modified: '2026-11-06' },
+    'app-verifier': { model: 'sonnet', modified: '2026-11-06' },
+    'brand-auditor': { model: 'opus', modified: '2026-11-03' },
+    'brand-positioner': { model: 'opus', modified: '2026-11-03' },
+    'brand-verifier': { model: 'sonnet', modified: '2026-10-30' },
+    'governance-assessor': { model: 'sonnet', modified: '2026-11-01' },
+    'governance-reviewer': { model: 'sonnet', modified: '2026-11-03' },
+    'lastlook-audience': { model: 'sonnet', modified: '2026-09-04' },
+    'lastlook-editor': { model: 'sonnet', modified: '2026-09-04' },
+    'lastlook-sceptic': { model: 'sonnet', modified: '2026-09-04' },
+    'lastlook-strategist': { model: 'sonnet', modified: '2026-09-04' },
+    'notion-auditor': { model: 'inherit', modified: '2026-11-09' },
+    'site-build-partner': { model: 'sonnet', modified: '2026-10-11' },
+    'site-compliance': { model: 'sonnet', modified: '2026-10-11' },
+    'site-copywriter': { model: 'sonnet', modified: '2026-11-03' },
+    'site-design-check': { model: 'sonnet', modified: '2026-11-01' },
+    'site-gates': { model: 'sonnet', modified: '2026-11-13' },
+    'site-geo': { model: 'sonnet', modified: '2026-11-13' },
+    'site-planner': { model: 'sonnet', modified: '2026-11-13' },
+    'site-reviewer': { model: 'sonnet', modified: '2026-10-11' },
+    'site-security': { model: 'sonnet', modified: '2026-11-01' },
+    'site-seo': { model: 'sonnet', modified: '2026-11-13' },
+    'site-steward': { model: 'sonnet', modified: '2026-10-11' },
+    'site-stranger': { model: 'sonnet', modified: '2026-10-04' },
+    'substack-editor': { model: 'sonnet', modified: '2026-06-19' },
+    'training-steward-reviewer': { model: 'sonnet', modified: '2026-10-15' },
+    'training-steward': { model: 'sonnet', modified: '2026-10-15' },
+  },
+}
