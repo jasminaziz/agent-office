@@ -1,6 +1,6 @@
 import type { Roster } from '../types'
 
-// A snapshot of the installed agents, taken on 22 November 2026.
+// A snapshot of the installed agents, taken on 13 November 2026.
 export const roster: Roster = {
   generatedAt: '2026-11-13T11:36:04Z',
   agents: {
