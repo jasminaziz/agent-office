@@ -12,7 +12,7 @@ The Agent Office is how I keep that team visible. Every agent sits at a desk in 
 
 ## The problem it solves
 
-Once you have more than a handful of agents, you lose track of them. Which ones exist, which are proven, which ones are gates, and which one ran last night? A list in a document goes stale the day you write it. The real page is built from the agent files themselves, so it cannot drift from what is installed. This public copy carries a snapshot of that roster, taken on 22 November 2026.
+Once you have more than a handful of agents, you lose track of them. Which ones exist, which are proven, which ones are gates, and which one ran last night? A list in a document goes stale the day you write it. The real page is built from the agent files themselves, so it cannot drift from what is installed. This public copy carries a snapshot of that roster, taken on 13 November 2026.
 
 ## What it shows
 
