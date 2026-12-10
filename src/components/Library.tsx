@@ -13,17 +13,20 @@ const LEAN = [10, -12, 14, -9]
 
 // What else stands on each shelf, by shelf id: a short horizontal stack, box
 // files, a bookend, a globe, a clock, a small plant. Furniture, hidden from
-// screen readers, with no title: the skills are the books. The business shelf,
-// with two books, has the most of it, spread along the plank.
-const DRESSING: Record<string, Array<'stack' | 'tallstack' | 'bookend' | 'boxfiles' | 'clock' | 'globe' | 'succulent' | 'cactus'>> = {
-  estate: ['bookend', 'succulent'],
+// screen readers, with no title: the skills are the books. The first shelf
+// has the box files and the globe as well, because with three shelves it is
+// the long plank across the top of the case (build-plan.md v17). They go with
+// the span: if a fourth shelf comes back, take them off again, or ten books
+// and four pieces will not fit a half-width compartment.
+const DRESSING: Record<string, Array<'stack' | 'bookend' | 'boxfiles' | 'globe' | 'succulent' | 'cactus'>> = {
+  estate: ['bookend', 'succulent', 'boxfiles', 'globe'],
   build: ['stack', 'bookend'],
   client: ['bookend', 'cactus', 'stack'],
-  business: ['tallstack', 'bookend', 'boxfiles', 'globe', 'stack', 'clock'],
 }
 
-// The library (deck S7) as one bookcase (S18, rebuilt in round 3): four
-// compartments, one per shelf, each skill a book standing on its plank with its
+// The library (deck S7) as one bookcase (S18, rebuilt in round 3): three
+// compartments since the S24 amendment of 10 December 2026 (the first across
+// the top, two under it), one per shelf, each skill a book standing on its plank with its
 // plain name running up the spine. Hover or focus pulls the book up and opens a
 // level speech bubble with the name and the skill's own one-line description
 // (S10). The id stays on the card and in the accessible name. On a phone the
@@ -69,7 +72,7 @@ export function Library({ selected, onSelect }: Props) {
                     </button>
                   )
                 })}
-                {dressing.map(kind => kind === 'tallstack' ? <Prop key={kind} kind="stack" className="tall" /> : <Prop key={kind} kind={kind} />)}
+                {dressing.map(kind => <Prop key={kind} kind={kind} />)}
               </div>
             </div>
           )
