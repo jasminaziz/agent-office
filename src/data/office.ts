@@ -210,7 +210,6 @@ const office: Office = {
     { id: 'estate', name: 'Running the estate', colour: 'periwinkle' },
     { id: 'build', name: 'Building sites and apps', colour: 'cobalt' },
     { id: 'client', name: 'Comms and content', colour: 'plum' },
-    { id: 'business', name: 'Running the business', colour: 'ochre' },
   ],
 
   // `name` is the plain name shown over the id.
@@ -233,15 +232,13 @@ const office: Office = {
     { id: 'ux-ui-design-direction', name: 'Design direction', shelf: 'build', where: 'account', does: 'Turns design instincts and reference sites into committed, buildable direction.' },
     { id: 'pre-launch', name: 'Pre-launch audit', shelf: 'build', where: 'terminal', does: 'Runs the full pre-launch audit by sending a site to four auditor agents at once.' },
     { id: 'brand-rescue', name: 'Brand rescue', shelf: 'build', where: 'terminal', does: 'Takes an identity that reads as generated to a build spec, from the evidence up, and holds each page back until a cold check passes it.' },
-    { id: 'audience-notes', name: 'Audience note', shelf: 'client', where: 'account', does: 'A one-page note on who the audience is, with evidence and guesses kept apart.' },
-    { id: 'client-voice-copy', name: 'Copy in a client\'s voice', shelf: 'client', where: 'account', does: 'Drafts copy in another organisation\'s own voice, tracing claims back to the material it is given, then running a check before I read it.' },
-    { id: 'client-internal-comms', name: 'Internal comms for a client', shelf: 'client', where: 'account', does: 'Drafts and edits internal copy for an organisation\'s own staff (handbooks, onboarding, all-staff emails, CEO notes, policy summaries) in that organisation\'s register, from the material it is given.' },
-    { id: 'social-campaign-plan', name: 'Social campaign plan', shelf: 'client', where: 'account', does: 'A week-by-week social campaign plan, delivered as a spreadsheet.' },
-    { id: 'canva-producer', name: 'Canva graphics', shelf: 'client', where: 'account', does: 'Makes on-brand Canva graphics and captions, brand authority checked first.' },
+    { id: 'audience-notes', name: 'Audience note', shelf: 'client', where: 'account', does: 'Gathers the evidence for a one-page audience note and keeps it apart from the guesses. The read on who it\'s for is mine.' },
+    { id: 'client-voice-copy', name: 'Copy in a client\'s voice', shelf: 'client', where: 'account', does: 'Gives me a first draft in a client\'s own voice, with each claim traced back to their material and checked. I edit and sign off every line.' },
+    { id: 'client-internal-comms', name: 'Internal comms for a client', shelf: 'client', where: 'account', does: 'Gives me a first draft of internal copy for a client\'s own staff (handbooks, onboarding, all-staff emails, CEO notes) in that organisation\'s register. I edit and sign off before anything goes.' },
+    { id: 'social-campaign-plan', name: 'Social campaign plan', shelf: 'client', where: 'account', does: 'Turns the campaign I\'ve shaped into a week-by-week plan in a spreadsheet, which I check line by line before the client sees it.' },
+    { id: 'canva-producer', name: 'Canva graphics', shelf: 'client', where: 'account', does: 'Builds graphics and captions in Canva from a client\'s brand rules, checked first. I approve each one before it\'s used.' },
     { id: 'substack-cover', name: 'Substack cover', shelf: 'client', where: 'terminal', does: 'Makes Substack cover images and saves them ready to upload.' },
-    { id: 'crisis-comms-framework', name: 'Crisis comms', shelf: 'client', where: 'account', does: 'Drafts crisis communications by a staged method, one document at a time, under editorial rules.' },
-    { id: 'freelance-setup', name: 'Freelance contract setup', shelf: 'business', where: 'account', does: 'Runs a fixed-term freelance contract from the offer to the first invoice.' },
-    { id: 'founder-prep', name: 'Founder call prep', shelf: 'business', where: 'account', does: 'Prep and follow-through for pitches and calls with values-led founders.' },
+    { id: 'crisis-comms-framework', name: 'Crisis comms', shelf: 'client', where: 'account', does: 'Helps me plan a client\'s crisis response one document at a time, under editorial rules. Every statement goes through their own sign-off.' },
   ],
 
   // Public tasks only, cron as the task registry stores it.

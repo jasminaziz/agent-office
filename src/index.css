@@ -685,10 +685,12 @@ body[data-hush] .desk:not(.working):focus-visible .bubble, body[data-hush] .loun
 .closing { margin: 36px 0 0; font-size: 16.5px; font-weight: 500; line-height: 1.5; max-width: 60ch; text-wrap: pretty; }
 .closing a { font-weight: 700; }
 
-/* ── The library: one bookcase, four compartments (S18, rebuilt in round 3) ──── */
-/* Wood is mixed from ochre and the wall token, so it has a dark twin. Two compartments by two at 1000px and wider, one per shelf, each filled to its end. */
+/* ── The library: one bookcase, three compartments (S18, rebuilt in round 3; three since build-plan.md v17) ──── */
+/* Wood is mixed from ochre and the wall token, so it has a dark twin. Two columns at 1000px and wider, one compartment per shelf, each filled to its end. */
 .library { background: var(--wood); border-radius: 14px; padding: 12px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; box-shadow: inset 0 0 0 1.5px var(--wood-edge); }
-@media (min-width: 1000px) { .library { grid-template-columns: repeat(2, minmax(0, 1fr)); } } /* two by two from 1000px; below that a compartment cannot hold ten books, so the four stack */
+@media (min-width: 1000px) { .library { grid-template-columns: repeat(2, minmax(0, 1fr)); } } /* two columns from 1000px; below that a compartment cannot hold ten books, so they stack */
+/* An odd number of shelves: the first is the long plank across the top of the case, so no quarter of the case stands empty. Its books may grow a little wider. */
+@media (min-width: 1000px) { .shelf:first-child:nth-last-child(odd) { grid-column: 1 / -1; } .shelf:first-child:nth-last-child(odd) .book { max-width: 84px; } }
 .shelf { background: color-mix(in srgb, var(--sc) 6%, var(--floor)); border-radius: 6px; padding: 12px 10px 0; min-width: 0; display: flex; flex-direction: column; }
 .shelf-label { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin-bottom: 14px; }
 /* The plank: the books stand on it, and it is the compartment's foot. The books grow a little so the row ends at the plank's end. */
@@ -718,8 +720,6 @@ body[data-hush] .desk:not(.working):focus-visible .bubble, body[data-hush] .loun
 /* The shelf's furniture, beside the books: a stack, a bookend, box files, a plant, a clock. */
 .books .prop { margin-left: 4px; }
 .books .prop.stack { margin-right: 6px; }
-.shelf-business .books { justify-content: space-between; }
-.shelf-business .book { max-width: 84px; }
 /* On a phone the bookcase is one column and the books lie flat in a stack, one size each (build-plan.md v8): every book 40px tall,
    the full plank, 4px apart, no indent and no lean, in the shelf's colour with the solid spine's two pale rules at its head (the
    right end, since the title reads left to right), the title on one line from one left edge; the plank under each stack; the
