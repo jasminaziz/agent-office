@@ -1,46 +1,49 @@
-# The Agent Office
+# The Office
 
-![The Agent Office: rooms of AI agents, each at a desk doing one job](docs/agent-office.png)
+![The Office, with rooms of AI agents and each one at a desk](docs/the-office.png)
 
-I run my consultancy with a team of AI agents I built in Claude Code. Each one does one job: checks a site for leaked keys, reads a privacy notice against the code, tests whether a stranger would understand a page, assesses an AI tool before a charity adopts it. Some of them are gates. My work does not go out until they pass.
+These are the AI agents I use in my own work, each at a desk doing one job. I built them in Claude Code. One looks for leaked keys in a site's history. One compares a privacy notice with what the site collects. One arrives cold, to see if a stranger would understand the page.
 
-The Agent Office is how I keep that team visible. Every agent sits at a desk in a room for its kind of work, and a desk lights up when the agent is actually running. Click a desk to see what the agent does, which model it runs on, and the condition it holds before it lets work through.
+Some of them are gates, which means I hold my work until they pass.
 
-**A gate at work.** Before this repo went public, my security checker held it. The files were clean, but the first commit still carried the private office's web address and its scheduled-task IDs, and publishing would have exposed both. I replaced the history with one clean commit and ran the check again before anything went out. That is the point of a gate: it is only useful if it can stop me.
+This is a public copy with sample data. The real page shows which agents are running right now, and this one makes that up so you can see how the floor behaves. The rooms, the agents and what they do are the real ones, as they were on 29 December 2026.
 
-**This repo is a public copy with sample data.** The real office reads live status from a private database every minute. This copy makes up which desks are busy, so you can see how the floor behaves. The rooms, agents and their descriptions are the real ones. **See it: [agent-office-smoky.vercel.app](https://agent-office-smoky.vercel.app)**
+[See it running](https://agent-office-smoky.vercel.app)
 
-## The problem it solves
+## Why it exists
 
-Once you have more than a handful of agents, you lose track of them. Which ones exist, which are proven, which ones are gates, and which one ran last night? A list in a document goes stale the day you write it. The real page is built from the agent files themselves, so it cannot drift from what is installed. This public copy carries a snapshot of that roster, taken on 13 November 2026.
+Once you have more than a handful of agents, it's easy to lose track of which ones you've got, which ones have done real work and which ones can hold something back. A list goes out of date the day you write it. Here every agent has a desk, and on the real page a desk lights up only when that agent is running.
 
-## What it shows
+## A gate at work
 
-- **Rooms by kind of work**: site building and checking, app rescue, AI governance, brand, a four-reader panel for a last look before anything is published, and a desk of its own for my Substack.
-- **Gates**: the agents whose verdict holds work back, each with the condition it checks.
-- **Proven or new**: whether an agent has done real work yet, or is still waiting for its first job.
-- **The breakout space**: who has been working together recently, and who has knocked off.
-- **The library**: the skills the agents draw on.
+My security checker held this copy before it went public. The files were clean, but the first commit still had the private office's web address and its scheduled task IDs in it. I replaced the history with one clean commit and ran the check again before anything went out.
 
-## How the real one is wired (and why this copy is not)
+## What's on the page
 
-The private version reports each agent run from the computer it happens on, through a hook that sends a status word and the agent's name. Never a prompt or a file path. The public page can only read two tables, and writes need a token that never leaves the machine. A second page, behind a sign-in, holds the detail that should not be public.
+- **Rooms** for each kind of work. Building and checking my websites, finding what's wrong with broken AI-built apps, AI governance, brand, and four readers who take a last look before a piece goes out.
+- **Gates**, each with the check it runs.
+- **The breakout space**, for agents that have worked in the last 24 hours.
+- **The library**, with skills I wrote, shelved by job.
 
-This copy has none of that: no database, no keys, and no data calls (the page only fetches its fonts). `src/data/sample.ts` stands in for the live feed.
+## How the real one works
 
-## Run it yourself
+Each time an agent runs, my computer sends its name, its status, where it ran and one word for the project. It never sends a prompt or a file path. The project word stays on a private page behind a sign-in. The public page can only read two tables, and writing to them takes a token the page never holds.
 
-You need [Node.js](https://nodejs.org) installed. Then, in a terminal:
+This copy has no database, no keys and no live data. The page only fetches its fonts. `src/data/sample.ts` stands in for the live part.
+
+## Make it your own
+
+You need [Node.js](https://nodejs.org). Then, in a terminal, run these two commands.
 
 ```
 npm install
 npm run dev
 ```
 
-Open the address it prints. To make the office your own, edit `src/data/office.ts`: the rooms, the agents and what each one says all live in that one file.
+Open the address it prints. The rooms, the agents and what each one says are all in one file, `src/data/office.ts`.
 
-## Built with
+## How I made it
 
-Vite, React, TypeScript and Tailwind, built with Claude Code. I'm a communications strategist, not an engineer: I write the brief, the copy and the rules, and check every result.
+It's built in Claude Code with Vite, React, TypeScript and Tailwind. I'm a strategic marketing consultant. I write the brief, the words and the rules, and I check every result.
 
-More about my work: [jasminaziz.co.uk](https://www.jasminaziz.co.uk)
+If you'd like help setting up your own AI tools, [see how AI set-up works](https://www.jasminaziz.co.uk/ai).

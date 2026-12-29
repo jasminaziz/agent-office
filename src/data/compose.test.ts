@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { composeAgents, composeTasks, modelLabel, scheduleSummary, countGates } from './compose.ts'
+import { composeAgents, composeTasks, modelLabel, scheduleSummary } from './compose.ts'
 import type { AgentConfig, ScheduledTask } from '../types.ts'
 
 const cfg: AgentConfig[] = [{ id: 'site-gates', name: 'Launch gatekeeper', room: 'site', says: 's', does: 'd', proven: 'in-service', note: '' }]
@@ -96,15 +96,3 @@ test('the schedule summary has no last run when no row has fired', () => {
   assert.equal(summary.lastRan, null)
 })
 
-// The gate count (deck S15): four readers sharing a group are one gate.
-test('agents sharing a gate group count as one gate', () => {
-  const base = { room: 'site', says: 's', busy: 'b', does: 'd', proven: 'in-service' as const, note: '', model: 'Sonnet', installed: true, status: 'idle' as const }
-  const agents = [
-    { ...base, id: 'site-gates', name: 'Launch gatekeeper', gate: 'g' },
-    { ...base, id: 'site-reviewer', name: 'Debugger' },
-    { ...base, id: 'lastlook-strategist', name: 'Strategist', gate: 'g', gateGroup: 'lastlook' },
-    { ...base, id: 'lastlook-sceptic', name: 'Sceptic', gate: 'g', gateGroup: 'lastlook' },
-    { ...base, id: 'not-installed', name: 'Ghost', gate: 'g', installed: false },
-  ]
-  assert.equal(countGates(agents), 2)
-})

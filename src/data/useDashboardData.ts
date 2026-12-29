@@ -13,9 +13,12 @@ export type DashboardData = {
   checkedAt: Date | null
 }
 
-// First paint from the config (every desk idle, the rota from its crons), then
-// the live rows every minute and on tab focus. A failed fetch is shown, never
-// swallowed: the header says "Live state unavailable".
+// First paint from the config (every desk idle, nobody in the breakout space,
+// the schedule from its crons), then the live rows every minute and on tab
+// focus. A failed fetch is shown, never swallowed: the live label says "Live
+// state unavailable", and the rows of any earlier answer are cleared, so no
+// desk stays lit and nobody stays on a break on rows the page can no longer
+// see (build-plan.md v20).
 export function useDashboardData(): DashboardData {
   const [data, setData] = useState<DashboardData>(() => {
     const now = new Date()
@@ -31,13 +34,17 @@ export function useDashboardData(): DashboardData {
 
   useEffect(() => {
     let cancelled = false
+    // The minute's poll and a return to the tab can overlap; only the latest
+    // one to start may write, so an older answer never lands over a newer one.
+    let latest = 0
 
     async function refresh() {
+      const mine = ++latest
       const now = new Date()
       // The two tables are fetched independently: the desks stay live even if
       // the schedule pulse has never run, and the rota keeps its crons either way.
       const [agents, schedule] = await Promise.allSettled([fetchAgentRows(), fetchScheduleRows()])
-      if (cancelled) return
+      if (cancelled || mine !== latest) return
       const scheduleRows = schedule.status === 'fulfilled' ? schedule.value : []
       if (agents.status === 'fulfilled') {
         const views = composeAgents(office.agents, roster, agents.value, now)
@@ -49,7 +56,14 @@ export function useDashboardData(): DashboardData {
           checkedAt: now,
         })
       } else {
-        setData(d => ({ ...d, tasks: composeTasks(office.schedule, scheduleRows, now), live: 'unavailable', checkedAt: now }))
+        const views = composeAgents(office.agents, roster, [], now)
+        setData({
+          agents: views,
+          tasks: composeTasks(office.schedule, scheduleRows, now),
+          lounge: composeLounge(views, now),
+          live: 'unavailable',
+          checkedAt: now,
+        })
       }
     }
 

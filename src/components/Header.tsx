@@ -1,54 +1,32 @@
-import type { LiveState } from '../types'
-import { office } from '../data'
-import { relativeTime } from '../utils/time'
+import logo from '../assets/the-office_mark-with-name_cream.svg'
+import logoNoLine from '../assets/the-office_mark-with-name-no-line_cream.svg'
 
-type Props = {
-  live: LiveState
-  checkedAt: Date | null
-}
-
-// Copy from the signed deck: S10 (eyebrow, H1, by-line), S22 (the lead, the
-// purpose paragraph, the J4 line and the live pill's wording), S17 (the link;
-// the hint is gone, the instruction lives by the desks). One column, top to
-// bottom (build-plan.md v11): the lead is the largest text after the H1, the
-// J4 line is the limit on "pass" and stays on the first screen at every width.
-// The counts and the schedule line sit under the floor now (App.tsx). The pill
-// is last in the document and sits at the top right of the band at 761px and
-// wider, under the link on a phone; it is never removed when the fetch fails.
-export function Header({ live, checkedAt }: Props) {
-  const words = office.title.split(' ')
-  const last = words.pop()
-
+// The header (S26a, S26b, S28a; build-plan.md v20): a forest band. The logo is
+// the H1, the signed file as it is, read as "The Office, by Jasmin Aziz"; the
+// AI set-up link sits on the left under it as a button (this copy has no link to its own GitHub page); on the right the
+// large line and the line under it, both from the copy pass. The document
+// order is logo, the two lines, the links, so a screen reader meets the words
+// before the links; at 761px and wider the grid puts the links under the logo.
+// On a screen narrower than 324px the logo would fall under the 284px at which
+// its small line stays readable (the logo notes), so the version without it is
+// used there; the heading still says "by Jasmin Aziz".
+export function Header() {
   return (
-    <header className="bg-cobalt">
-      <div className="wrap header-grid" style={{ paddingTop: 34, paddingBottom: 34 }}>
+    <header className="site-head">
+      <div className="wrap header-grid">
+        <h1 className="logo">
+          <picture>
+            <source media="(max-width: 323px)" srcSet={logoNoLine} />
+            <img src={logo} width={696} height={129} alt="The Office, by Jasmin Aziz" />
+          </picture>
+        </h1>
         <div className="header-copy">
-          <p className="eyebrow">Welcome to</p>
-          <h1 className="h1">{words.join(' ')} <span className="stroke">{last}</span></h1>
-          <p className="byline">by {office.owner}</p>
-          <p className="lead">
-            Some of these agents are gates: checks I run before my own work goes out. I hold it until they pass.
-          </p>
-          <p className="purpose">
-            The AI agents I've built, each at a desk doing one job.
-          </p>
-          <p className="lead-note">
-            I keep the work back until a gate's own verdict is a pass, and each desk's card gives its condition. A pass is only that check's result. It carries no legal sign-off or clearance, and no guarantee.
-          </p>
-          <a href="https://www.jasminaziz.co.uk" className="header-link">More about the consultancy</a>
+          <p className="lead">I've built a team of AI agents to help with my own work. Each one has a desk and one job.</p>
+          <p className="purpose">Some of them check my work before it goes out. They're marked Gate, and I hold the work back until they pass it.</p>
         </div>
-        <div className="stats">
-          {live === 'live' && (
-            <span className="stat live-pill" role="status"><span className="ping" aria-hidden="true" />Live · refreshed {checkedAt ? relativeTime(checkedAt.toISOString()) : 'now'}</span>
-          )}
-          {live === 'sample' && (
-            <span className="stat live-pill off" role="status">◌ Sample data, not live</span>
-          )}
-          {live === 'unavailable' && (
-            <span className="stat live-pill off" role="status">◌ Live state unavailable{checkedAt ? `, tried ${relativeTime(checkedAt.toISOString())}` : ''}</span>
-          )}
-          {live === 'loading' && <span className="stat live-pill off" role="status">◌ Loading live state</span>}
-        </div>
+        <p className="ways">
+          <a className="way-main" href="https://www.jasminaziz.co.uk/ai">See how AI set-up works</a>
+        </p>
       </div>
     </header>
   )

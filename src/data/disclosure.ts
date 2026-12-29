@@ -4,7 +4,7 @@ import type { AgentView } from '../types'
 // once, at the first live answer: a room with a desk working then starts open,
 // so a ringed desk is never hidden; every other room, and the breakout space
 // (nobody in it is working, by the round 3 rule), starts closed. A link that
-// names a room (#room-solo) opens that room too. The result is a set of room
+// names a room (#room-gov) opens that room too. The result is a set of room
 // ids in the order the rooms were given.
 export function roomsOpenAtStart(roomIds: string[], agents: AgentView[], hash: string): Set<string> {
   const linked = roomFromHash(hash)

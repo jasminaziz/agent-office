@@ -55,8 +55,9 @@ export function composeAgents(agents: AgentConfig[], roster: Roster, rows: Agent
 // Everyone whose desk is not working and whose last signal is inside the last
 // 24 hours is in the room, newest first. At the water cooler: the newest of
 // them and everyone whose last signal is within ten minutes of it, when that
-// is two or more (they finished together and are comparing notes). On the
-// sofas: the rest. An agent with no row, or working now, is not in the room.
+// is two or more (they stopped at about the same time). Sitting: the rest, on
+// the sofa's three seats and then on floor cushions beside it (Lounge.tsx).
+// An agent with no row, or working now, is not in the room.
 const COOLER_WINDOW_MS = 10 * 60 * 1000
 
 export function composeLounge(agents: AgentView[], now: Date): Lounge {
@@ -102,16 +103,10 @@ export function composeTasks(tasks: ScheduledTask[], rows: ScheduleRow[], now: D
   })
 }
 
-// The header's timer line (deck S10): how many listed jobs run on a schedule,
+// The schedule line under the floor (S22): how many listed jobs run on a schedule,
 // and the latest run any of their live rows reports. No row, no time.
 export function scheduleSummary(tasks: TaskView[]): { count: number; lastRan: string | null } {
   const fired = tasks.map(t => t.lastFired).filter((f): f is string => Boolean(f)).sort()
   return { count: tasks.length, lastRan: fired.length ? fired[fired.length - 1] : null }
 }
 
-// The header's gate count (deck S15): installed agents with a gate line, where
-// agents sharing a gateGroup count as one gate (the four last-look readers).
-export function countGates(agents: AgentView[]): number {
-  const keys = new Set(agents.filter(a => a.installed && a.gate).map(a => a.gateGroup ?? a.id))
-  return keys.size
-}

@@ -1,19 +1,13 @@
-// The props: plants and furniture drawn in CSS from the office tokens (round 3).
-// Each is one span with four empty children the stylesheet shapes, hidden from
-// screen readers, because a prop carries no information. Plants: monstera,
-// snake plant, pothos on a shelf, cactus, fern, succulent, dracaena, topiary. Furniture:
-// desk lamp, drafting table, armchair, rug, window, pendant light, high table, stool, floor lamp, a shelving unit, a round table, a chair,
-// the two sides of the breakout's L-shaped sofa (build-plan.md v9), and the bookcase's stack, bookend, box files, clock and globe.
-// The walls' furniture (whiteboard, filing cabinet, coat stand, printer, noticeboard, mood board, the framed picture, the fig and the shelf cactus) left with build-plan.md v11.
-export type PropKind =
-  | 'monstera' | 'snakeplant' | 'pothos' | 'cactus' | 'fern' | 'succulent' | 'dracaena' | 'topiary'
-  | 'lamp' | 'drafting' | 'armchair' | 'rug' | 'window' | 'pendant' | 'hightable' | 'stool' | 'floorlamp' | 'shelves'
-  | 'cafetable' | 'chair' | 'sofa' | 'sofaend'
-  | 'stack' | 'bookend' | 'boxfiles' | 'clock' | 'globe'
+// The bookcase's furniture (build-plan.md v20): a bookend, a short stack of
+// flat books, two box files, a globe, a succulent and a cactus, drawn in CSS
+// from the tokens and hidden from screen readers, because furniture carries no
+// information. The furniture that used to stand in the rooms went with the old
+// floor; the floor's furniture is now drawn in cast.ts.
+export type PropKind = 'stack' | 'bookend' | 'boxfiles' | 'globe' | 'succulent' | 'cactus'
 
-export function Prop({ kind, className }: { kind: PropKind; className?: string }) {
+export function Prop({ kind }: { kind: PropKind }) {
   return (
-    <span className={`prop ${kind}${className ? ` ${className}` : ''}`} aria-hidden="true">
+    <span className={`prop ${kind}`} aria-hidden="true">
       <i /><i /><i /><i />
     </span>
   )

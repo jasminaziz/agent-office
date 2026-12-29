@@ -29,15 +29,16 @@ const DRESSING: Record<string, Array<'stack' | 'bookend' | 'boxfiles' | 'globe' 
 // the top, two under it), one per shelf, each skill a book standing on its plank with its
 // plain name running up the spine. Hover or focus pulls the book up and opens a
 // level speech bubble with the name and the skill's own one-line description
-// (S10). The id stays on the card and in the accessible name. On a phone the
-// books lie flat in a stack. Click a book for its card.
+// (S10), drawn by Bubble.tsx from the book's data-bubble attributes. The id
+// stays on the card and in the accessible name. On a phone the books lie flat
+// in a stack. The shelves carry no count (copy pass, 29 December 2026).
 export function Library({ selected, onSelect }: Props) {
   let n = 0
   return (
     <section className="band" aria-labelledby="lib-h">
       <div className="section-head">
         <h2 id="lib-h">The library</h2>
-        <p>Skills I wrote, shelved by job. A session takes down the one it needs. Click a book for its card.</p>
+        <p>Each book is a skill, which is a set of instructions I've written for Claude. It takes down the one it needs. Pick a book to see what it does.</p>
       </div>
       <div className="library">
         {office.shelves.map(shelf => {
@@ -47,10 +48,9 @@ export function Library({ selected, onSelect }: Props) {
           const leaning = books.length > 3 ? [1, books.length - 2] : [books.length - 1]
           const dressing = DRESSING[shelf.id] ?? ['bookend']
           return (
-            <div key={shelf.id} className={`shelf shelf-${shelf.id}`} style={{ ['--sc' as string]: `var(--room-${shelf.colour})` }}>
+            <div key={shelf.id} className={`shelf shelf-${shelf.id}`} style={{ ['--sc' as string]: `var(--${shelf.colour})` }}>
               <div className="shelf-label">
-                <span className="plate-name" style={{ ['--tc' as string]: `var(--room-${shelf.colour})` }}>{shelf.name}</span>
-                <span className="room-note">{books.length} {books.length === 1 ? 'skill' : 'skills'}</span>
+                <span className="plate-name">{shelf.name}</span>
               </div>
               <div className="books">
                 {books.map((k, j) => {
@@ -63,11 +63,13 @@ export function Library({ selected, onSelect }: Props) {
                       type="button"
                       className={`book spine-${SPINES[i % SPINES.length]}${lean ? ` leaning ${lean > 0 ? 'right' : 'left'}` : ''}`}
                       style={{ ['--bw' as string]: `${WIDTHS[i % WIDTHS.length]}px`, ['--chars' as string]: title.length, ['--lean' as string]: `${lean}deg` }}
+                      data-bubble="above"
+                      data-bubble-title={title}
+                      data-bubble-text={k.does}
                       aria-pressed={selected === k.id}
                       aria-label={`${title}${k.name ? `, ${k.id}` : ''}, ${shelf.name}. Open file card.`}
                       onClick={e => onSelect(k.id, e.currentTarget)}
                     >
-                      <span className="bubble" aria-hidden="true"><b>{title}</b>{k.does}</span>
                       <span className="spine"><span className="title">{title}</span></span>
                     </button>
                   )

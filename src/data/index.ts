@@ -3,7 +3,7 @@ import office from './office.ts'
 import { roster } from './roster.ts'
 
 export { office, roster }
-export { composeAgents, composeTasks, composeLounge, modelLabel, scheduleSummary, countGates } from './compose.ts'
+export { composeAgents, composeTasks, composeLounge, modelLabel, scheduleSummary } from './compose.ts'
 export { nextRun } from './cron.ts'
 export { roomsOpenAtStart, roomFromHash } from './disclosure.ts'
 
