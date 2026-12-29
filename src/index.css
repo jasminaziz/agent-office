@@ -322,7 +322,9 @@ a:hover, a:focus-visible { text-decoration-thickness: 2.5px; }
   .room-head.disclose:focus-visible { outline: none; }
   .room-head.disclose:focus-visible .plate-name { outline: 3px solid currentColor; outline-offset: -7px; border-radius: 6px; }
   .room-head.disclose .room-note { padding: 12px 14px 0; }
-  .busy-tag { margin-left: -2px; }
+  /* On a phone the bar holds the name and the chevron only, and the "{n} working" tag sits just under it, in line with the name and the note: beside the name it ran under the chevron in five rooms between 320 and 390px (brand-verifier, second pass). */
+  .room-head.disclose .plate-name { flex-basis: 100%; }
+  .room-head.disclose .busy-tag { margin: 12px 0 0 14px; }
   /* The chevron: a drawn mark, no word. Down while the room is closed, up while it is open. */
   .chevron { position: absolute; right: 20px; top: 17px; width: 11px; height: 11px; border-right: 2.5px solid var(--cream); border-bottom: 2.5px solid var(--cream); transform: rotate(-135deg) translate(-3px, -3px); transition: transform .2s ease; }
   .room-head.disclose[aria-expanded="false"] .chevron { transform: rotate(45deg) translate(-3px, -3px); }
