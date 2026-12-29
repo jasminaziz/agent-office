@@ -415,7 +415,7 @@ a:hover, a:focus-visible { text-decoration-thickness: 2.5px; }
 /* The plank is drawn in front of the books (::after), so a leaning book's lower corner sits behind its front edge; anything that would
    reach below the plank is clipped at its foot, at rest and on hover (the widest leaning book dips about 20px against a 10px plank). */
 .books { position: relative; display: flex; align-items: flex-end; gap: 4px; padding: 0 6px 10px; margin-top: auto; min-width: 0; clip-path: inset(-400px -400px 0 -400px); }
-.books::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 10px; background: var(--ink-muted); z-index: 8; }
+.books::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 11px; background: var(--ink-muted); z-index: 8; }
 /* A book: its plain name up the spine, on one line; its height follows its title, its width is one of four, grown to fill. */
 .book { position: relative; flex: 1 1 var(--bw, 40px); min-width: 26px; max-width: 72px; height: max(150px, calc(var(--chars, 12) * 7.2px + 34px)); padding: 14px 3px; border: 1.5px solid var(--ink); border-bottom: 0; border-radius: 3px 3px 0 0; background: var(--spine); color: var(--spine-text); cursor: pointer; display: grid; place-items: center; transition: transform .2s ease; }
 .book.spine-solid::before { content: ""; position: absolute; left: 4px; right: 4px; top: 8px; height: 2px; background: var(--spine-text); opacity: .45; box-shadow: 0 3px 0 currentColor; }
