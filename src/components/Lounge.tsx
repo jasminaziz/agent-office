@@ -90,7 +90,8 @@ export function Lounge({ lounge, live, selected, phone, open, faces, onToggle, o
           <Art className="cooler" svg={coolerSvg} />
           {cooler.length > 0 && <div className="standers">{cooler.map((a, i) => seat(a, i, 'stand'))}</div>}
         </div>
-        <div className="spot sofa-spot">
+        {/* --seats sizes the sofa to who sits on it: three for the plant's own visit, at least two otherwise. */}
+        <div className="spot sofa-spot" style={{ ['--seats' as string]: plantOnSofa ? 3 : Math.max(sofa.length, 2) }}>
           <i className="sofa-back" aria-hidden="true" />
           <i className="sofa-seat" aria-hidden="true" />
           <div className="on-sofa">{plantOnSofa ? <Art className="plant sat" svg={plantSvg} /> : sofa.map((a, i) => seat(a, i, 'sofa'))}</div>

@@ -203,12 +203,14 @@ a:hover, a:focus-visible { text-decoration-thickness: 2.5px; }
 
 /* The furniture the people use: the water cooler on its rug, the sofa on its rug, floor cushions. */
 .spot { position: relative; display: flex; align-items: flex-end; }
-.cooler-spot { gap: 4px; }
+/* The cooler group gives way first: it is as wide as its people standing in one row when there is room, and they stand in rows beside the cooler when there is not, so the cooler and the sofa stack only when even that cannot fit (on a phone they always stack). */
+.cooler-spot { gap: 4px; flex: 1 1 0; max-width: max-content; }
 .cooler-spot::before { content: ""; position: absolute; left: -14px; right: -6px; bottom: -9px; height: 30px; border-radius: 50%; background: var(--white); border: 2.5px solid var(--ink); }
 .cooler-spot > * { position: relative; }
 .cooler { width: 70px; flex: none; }
 .standers { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 4px; max-width: 460px; }
-.sofa-spot { flex: 0 1 340px; width: 340px; height: 224px; }
+/* The sofa is as wide as the people on it need (--seats, Lounge.tsx), so the cooler group and the sofa sit side by side, cooler left and sofa right, as in the signed trial. */
+.sofa-spot { --sofa: calc(var(--seats, 3) * 104px + 12px); flex: 0 0 var(--sofa); width: var(--sofa); height: 224px; }
 .sofa-spot::before { content: ""; position: absolute; left: -26px; right: -14px; bottom: -22px; height: 92px; border-radius: 50%; background: var(--white); border: 3px solid var(--ink); box-shadow: inset 0 0 0 7px var(--white), inset 0 0 0 10px var(--pale-apricot); }
 .sofa-back, .sofa-seat, .sofa-table { position: absolute; display: block; box-sizing: border-box; border: 2.5px solid var(--ink); }
 .sofa-back { left: 6%; right: 6%; bottom: 58px; height: 108px; border-radius: 26px; background: var(--white); }
@@ -222,8 +224,10 @@ a:hover, a:focus-visible { text-decoration-thickness: 2.5px; }
 .plant.sat { margin: 0 auto 40px 10%; }
 .cushion-spot { flex: 1 1 100%; flex-wrap: wrap; justify-content: center; gap: 10px 6px; }
 /* A crowded room (eight or more in it) draws its standing and cushioned people a size smaller, so it grows as little as it can. */
-.scene.crowded .lounger { width: 104px; }
+.scene.crowded .lounger.cushion { width: 104px; }
+.scene.crowded .lounger.stand { min-width: 80px; }
 .scene.crowded .tag-name { font-size: 13px; padding: 4px 6px; }
+.scene.crowded .lounger.stand .tag-name { max-width: 104px; }
 .scene.crowded .lounger.stand .fig, .scene.crowded .lounger.cushion .fig { width: 80px; }
 
 /* A person in the breakout space: a name on a label, the figure under it. */
@@ -233,6 +237,11 @@ a:hover, a:focus-visible { text-decoration-thickness: 2.5px; }
 .tag-name { position: relative; z-index: 3; max-width: 100%; background: var(--white); border: 2px solid var(--ink); border-radius: 7px; color: var(--ink); font: 600 14px/1.15 var(--font-ui); padding: 4px 7px; text-align: center; }
 .fig { display: block; width: 88px; }
 .lounger.sofa .fig, .lounger.cushion .fig { width: 96px; }
+/* Standing at the cooler, a person is as wide as their figure or their name, up to 112px; on the sofa, 104px with the name at 13px, so three fit a three-seat sofa. */
+.lounger.stand { width: auto; min-width: 88px; }
+.lounger.stand .tag-name { max-width: 112px; }
+.lounger.sofa { width: 104px; }
+.lounger.sofa .tag-name { font-size: 13px; padding: 4px 6px; }
 .fig svg { margin-top: 4px; }
 .lounger.sofa .fig { margin-top: -14px; }
 .lounger[aria-pressed="true"] .tag-name { outline: 3px solid var(--tc); outline-offset: 2px; }
@@ -260,18 +269,19 @@ a:hover, a:focus-visible { text-decoration-thickness: 2.5px; }
   .desks .desk { width: auto; }
 
   /* The Site studio: pods of two by two, the second pair across the aisle and set down. */
-  .room-site.room { padding-bottom: 74px; }
+  /* Room under the Site studio's last row, whose second pair is set down 44px. Written to outrank the default above for the first room (.floor > .room:first-child), which had kept it at 34px and let two desks cross the wall. */
+  .floor > .room.room-site { padding-bottom: 74px; }
   .team-site { grid-template-columns: repeat(2, minmax(0, 1fr)) 34px repeat(2, minmax(0, 1fr)); gap: 46px 8px; align-content: space-between; padding-top: 22px; }
   .team-site .desk:nth-child(4n+1) { grid-column: 1; } .team-site .desk:nth-child(4n+2) { grid-column: 2; }
   .team-site .desk:nth-child(4n+3) { grid-column: 4; top: 44px; } .team-site .desk:nth-child(4n) { grid-column: 5; top: 44px; }
   .team-gov { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 8px; align-content: start; }
   /* A team that grows to an odd number keeps its last desk in the middle of its row, not at one side. */
-  .team-gov .desk:last-child:nth-child(odd) { grid-column: 1 / -1; justify-self: center; width: calc(50% - 4px); }
+  .team-gov > .desk:last-of-type:nth-of-type(odd) { grid-column: 1 / -1; justify-self: center; width: calc(50% - 4px); }
   .team-brand { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; align-content: start; }
   .team-brand .desk:nth-child(2) { top: 26px; }
   /* A full breakout space beside it can make this row taller: the desks then sit in its middle. */
   .team-brand { align-content: center; }
-  .room-brand.room { padding-bottom: 52px; }
+  .floor > .room.room-brand { padding-bottom: 52px; }
   .team-rescue { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 30px 10px; }
   .team-rescue .desk { grid-column: span 2; }
   .team-rescue .desk:nth-child(4):nth-last-child(2) { grid-column: 2 / span 2; }
@@ -291,7 +301,7 @@ a:hover, a:focus-visible { text-decoration-thickness: 2.5px; }
   .nook-floor::before { content: ""; position: absolute; left: 0; right: 0; top: 0; bottom: 64px; background: var(--white); border-bottom: 2.5px solid var(--ink); }
   .nook-floor .plant { display: block; position: relative; width: 84px; margin-bottom: -6px; }
   .nook .kitchen { position: relative; flex: 0 1 250px; }
-  .scene { grid-area: main; position: relative; min-height: 300px; padding: 26px 26px 28px; gap: 26px; background: var(--cream); }
+  .scene { grid-area: main; position: relative; min-height: 300px; padding: 26px 26px 28px; gap: 26px 18px; background: var(--cream); }
   .round-table { pointer-events: none; }
 }
 .round-table { display: none; }
@@ -336,7 +346,8 @@ a:hover, a:focus-visible { text-decoration-thickness: 2.5px; }
   .faces svg { display: block; width: 100%; }
   .faces .on { background: var(--lime); box-shadow: inset 0 0 0 2.5px var(--ink); }
   .desks { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 10px; padding: 0 12px; }
-  .team-brand .desk:last-child:nth-child(odd), .team-rescue .desk:last-child:nth-child(odd), .team-site .desk:last-child:nth-child(odd), .team-gov .desk:last-child:nth-child(odd), .team-panel .desk:last-child:nth-child(odd) { grid-column: 1 / -1; width: calc(50% - 5px); justify-self: center; }
+  /* A lone last desk sits in the middle of its row. Desks are counted by type, because the Last-look table's drawn table is a child of the same grid and made its fourth desk read as odd. */
+  .desks > .desk:last-of-type:nth-of-type(odd) { grid-column: 1 / -1; width: calc(50% - 5px); justify-self: center; }
   /* Room under a working desk for its bubble, which opens below it on a phone. */
   .desk.working { margin-bottom: 76px; }
   .plate { padding: 7px 7px 9px; }
@@ -349,12 +360,13 @@ a:hover, a:focus-visible { text-decoration-thickness: 2.5px; }
   .cooler-spot::before { display: none; }
   .cooler { width: 62px; }
   .standers { max-width: none; justify-content: center; }
-  .lounger, .scene.crowded .lounger { width: 104px; }
+  .lounger, .lounger.stand, .lounger.sofa, .scene.crowded .lounger { width: 104px; min-width: 0; }
+  .lounger.stand .tag-name, .scene.crowded .lounger.stand .tag-name { max-width: 100%; }
   .tag-name, .scene.crowded .tag-name { font-size: 13px; padding: 4px 6px; }
   .fig, .scene.crowded .lounger .fig { width: 72px; }
   .lounger.sofa .fig, .lounger.cushion .fig { width: 84px; }
   .lounger.sofa .fig { margin-top: 0; }
-  .sofa-spot { width: 100%; max-width: 360px; height: 220px; margin-top: 10px; border-bottom: 3px solid var(--ink); }
+  .sofa-spot { width: 100%; min-width: 0; max-width: 360px; height: 220px; margin-top: 10px; border-bottom: 3px solid var(--ink); }
   .sofa-spot::before { display: none; }
   .cushion-spot { max-width: none; justify-content: center; }
   .nook-floor { margin: 0 14px; padding: 16px 0 0; border-bottom: 3px solid var(--ink); }
