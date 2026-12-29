@@ -6,7 +6,7 @@ const SITE = 'https://www.jasminaziz.co.uk'
 
 function Elsewhere({ href, children }: { href: string; children: string }) {
   return (
-    <a href={href} target="_blank" rel="noopener">{children} <span aria-hidden="true">↗&#xFE0E;</span><span className="sr-only"> (opens in new tab)</span></a>
+    <a href={href} target="_blank" rel="noopener">{children}<span className="sr-only"> (opens in new tab)</span></a>
   )
 }
 

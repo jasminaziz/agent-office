@@ -540,8 +540,7 @@ a:hover, a:focus-visible { text-decoration-thickness: 2.5px; }
 .footer-contact:hover { color: var(--cream) !important; }
 .fh { margin: 0 0 14px; font-family: var(--font-display); font-weight: 700; font-size: 18px; color: var(--lime); }
 .footer-nav-list { list-style: none; margin: 0; padding: 0; }
-/* A flex link drops the space before its arrow, so the gap puts it back; the hidden "(opens in new tab)" is positioned out of the flow, so it adds no width. */
-.footer-nav-list a { font: 600 16px/1.3 var(--font-ui); min-height: 44px; display: inline-flex; align-items: center; gap: 5px; }
+.footer-nav-list a { font: 600 16px/1.3 var(--font-ui); min-height: 44px; display: inline-flex; align-items: center; }
 @media (pointer: fine) { .footer-nav-list a { min-height: 36px; } }
 .footer-note { margin: 16px 0 0; font-size: 14px; font-weight: 500; color: var(--cream-muted); text-wrap: balance; }
 .footer-bottom { padding-top: 28px; display: flex; justify-content: space-between; align-items: center; }
